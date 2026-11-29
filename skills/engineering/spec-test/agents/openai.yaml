@@ -1,0 +1,3 @@
+interface:
+  display_name: "spec-test"
+  short_description: "Verify plans against user intent with adversarial formal review"

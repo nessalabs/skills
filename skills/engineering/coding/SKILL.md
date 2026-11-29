@@ -11,6 +11,7 @@ place; where a section links elsewhere, that file owns the rule.
 | Layer | Where | When |
 | --- | --- | --- |
 | System design | [`system-architect`](../system-architect/SKILL.md) | Designing, structuring, or reviewing across files |
+| Plan & formal spec review | [`spec-test`](../spec-test/SKILL.md) | Verifying a plan against user intent before coding |
 | Working method | this document | Every code change |
 | Contracts and state | [contracts & state](references/contracts-and-state.md) | Input rules, intermediate states, or cross-owner messages |
 | Failure-first checklist | [failure-first](references/failure-first.md) | Edge cases for state, bounds, cleanup, and shutdown |
@@ -54,6 +55,12 @@ stuck, check which step you skipped.
 work and match their naming, error handling, layout, test style, and comment
 density; introduce a new style only when justified. **Use the product's words**
 before writing a type—if you have to invent a word, keep looking.
+
+**Reuse and refactor before adding.** Check whether existing logic can be
+reused or reshaped in a small preparatory refactor so the new change stays tiny
+instead of adding a parallel path. If the user's suggested implementation
+duplicates an authority or adds avoidable complexity, advise against it with a
+cleaner alternative before coding ([`spec-test`](../spec-test/SKILL.md)).
 
 **Answer four questions before editing:**
 1. *Who owns the information to decide?* Put the logic there instead of

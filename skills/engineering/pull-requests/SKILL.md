@@ -136,15 +136,17 @@ verify the answers:
 
 - **Halfway, twice, concurrent:** what must stay true if this stops halfway
   through, runs twice, or runs in two places at once?
-- **Ownership and boundaries:** do dependencies point the right way, does every
-  rule sit in the layer that owns it, and did a refactor drop a lock, guard, or
-  surrounding step?
-- **Evidence matches claim:** is the description's claim true, and does the test
-  or check actually prove it?
+- **Ownership, reuse, and primitives:** do dependencies point the right way,
+  does every rule sit in one owning layer, and did the diff bolt on a parallel
+  path where reusing or refactoring an existing primitive would keep the change
+  smaller? Did a refactor drop a lock, guard, or surrounding step?
+- **Matches user intent and evidence:** does the diff actually solve what the
+  user needed (not just pass the author's own tests), and does the evidence
+  prove the description's claim?
 - **Walk the failure path:** what happens on error, cancellation, panic,
   re-entry, or unexpected input size?
 
-Full 18-point checklist (caching, locks, unused state, bloated types, leaked
+Full checklist (caching, locks, reuse, unused state, bloated types, leaked
 internals, build visibility, large-diff triage, forward-reasoning, and widening
 the threat model):
 [references/review-checklist.md](references/review-checklist.md).
@@ -154,9 +156,10 @@ the threat model):
 Treat every claim that a case is handled as a hypothesis—whether from the
 author, a bot, a static analyser, an LLM audit, or a bisection showing that
 toggling a call changes the symptom (correlation rather than root cause). Walk
-the failure path yourself and try to build the interruption, repetition, or
-re-entry that still breaks it. Showing *"I do not think this is actually fixed"*
-with a concrete open path is the highest-value feedback a review can give.
+the failure path yourself—or run an independent adversarial review subagent on
+risky stateful diffs—and try to build the interruption, repetition, or re-entry
+that still breaks it. Showing *"I do not think this is actually fixed"* with a
+concrete open path is the highest-value feedback a review can give.
 
 ### Conventions and receiving review
 
@@ -182,6 +185,8 @@ with a concrete open path is the highest-value feedback a review can give.
 
 ## Related
 
+- [`spec-test`](../spec-test/SKILL.md): pre-implementation plan review and
+  formal verification against user intent.
 - [`coding`](../coding/SKILL.md): the working method that produces the change.
 - [`system-architect`](../system-architect/SKILL.md): what "sound design" means,
   and [velocity diagnostics](../system-architect/references/velocity.md) for
