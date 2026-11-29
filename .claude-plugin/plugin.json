@@ -1,6 +1,6 @@
 {
   "name": "nessalabs-skills",
-  "version": "0.14.1",
+  "version": "0.15.0",
   "description": "Engineering skills distilled from the source, history, and review discussions of long-lived high-performance open source projects: how to design a system, how to write a change, and how to find and prove things.",
   "author": {
     "name": "Nessa Labs",
@@ -28,6 +28,7 @@
   "skills": [
     "./skills/engineering/coding",
     "./skills/engineering/system-architect",
+    "./skills/engineering/spec-test",
     "./skills/engineering/pull-requests",
     "./skills/engineering/method",
     "./skills/engineering/trace",

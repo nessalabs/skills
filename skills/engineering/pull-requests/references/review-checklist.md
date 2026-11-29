@@ -56,6 +56,9 @@ answers rather than taking them on trust.
   mean" hint, or generated code.
 - **Build visibility**: does the build see this change the way you expect? Watch
   for files outside the watched tree or imports that break tree shaking.
+- **Reuse and preparatory refactoring**: did the diff add a parallel code path
+  or hundreds of new lines where refactoring an existing owner or extracting a
+  small composable primitive would leave the codebase simpler?
 - **Description accuracy**: is the claim in the description actually true?
 
 ## Strategy on large diffs and follow-up probes

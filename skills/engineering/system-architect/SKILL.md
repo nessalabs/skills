@@ -92,10 +92,14 @@ Run these in order and stop at the first step that settles it; never skip 1 or 2
 5. **Who picks the strategy?** The wiring edge picks native, polling, remote,
    or fake; a mechanism owns multiple strategies only if runtime switching is
    its job.
-6. **What is the smallest thing that works?** Build that, not a framework.
-7. **How does it get deleted?** Removing it should touch its module and one adapter.
-8. **What does it cost to be wrong?** Reversible choices go in the PR;
-   expensive ones get a written note first (§14).
+6. **Can existing logic be reused or reshaped first?** Make the change easy,
+   then make the easy change: a small preparatory refactor of an existing owner
+   often beats bolting on a parallel path and hundreds of new lines to learn.
+7. **What is the smallest thing that works?** Build that, not a framework.
+8. **How does it get deleted?** Removing it should touch its module and one adapter.
+9. **What does it cost to be wrong?** Reversible choices go in the PR;
+   expensive ones get a written note and [`spec-test`](../spec-test/SKILL.md)
+   review first (§14).
 
 ## 3. Domain first
 
@@ -154,6 +158,10 @@ Run these in order and stop at the first step that settles it; never skip 1 or 2
 Everything depends on the core, so measure it by how much someone must learn
 before writing anything.
 
+- **Find the right primitive when patterns repeat.** When two or three use
+  cases repeat the same shape, look for one small, orthogonal building block
+  whose composition handles all of them with one authority, instead of copying
+  the logic or adding mode flags.
 - Add to the core only when at least two independent consumers need it and it
   has no good home outside.
 - Extend by adding a piece rather than adding parameters, branches, or flags to

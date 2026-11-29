@@ -62,6 +62,13 @@ fits, and you can also invoke them by name.
   for a retro on recent bugs, from a daily scheduled job, or when
   `/test-gaps` is invoked.
   - References: [git and automation](./test-gaps/references/git-and-automation.md).
+- **[spec-test](./spec-test/SKILL.md)**: capture the user's intent, check for
+  composable primitives and preparatory refactoring, and send the plan to an
+  independent adversarial review agent that formally verifies it against the
+  user's intent before any code is written. Reach for it before implementing a
+  feature, refactor, or stateful change, when reviewing a plan, or when
+  `/spec-test` is invoked.
+  - References: [adversarial review](./spec-test/references/adversarial-review.md).
 - **[wdym](./wdym/SKILL.md)**: write every message a person reads so they get
   it on the first read: the plain version first, sentences that are easy to
   follow, and asks that are easy to answer. Reach for it for any reply, status
@@ -84,6 +91,7 @@ files disagree, the owner is right and the other is a bug. The owners:
 | Layout, absences, process boundaries, architecture map | `system-architect/references/structure.md` |
 | Concrete techniques: seams, gating, accelerators, concurrency protocols | `system-architect/references/patterns.md` |
 | Decision-record history, delivery evidence, lifecycle and inventory reconciliation | `system-architect/references/adr.md` |
+| Pre-implementation plan review, user intent, advising against weak guidance, adversarial formal verification | `spec-test` |
 | Description format, evidence per claim, commit shaping, review standard, what blocks | `pull-requests` |
 | Finding instruments, verification, evidence classes, holding a fix in place, CI cadence | `method` |
 | Walking a runtime path, its markers, and the debugging-mode ending | `trace` |
