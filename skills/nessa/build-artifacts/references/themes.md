@@ -84,7 +84,8 @@ The indicator is a thin sticky column just left of the reading column, level
 with the title: one short horizontal line per `##` heading and a shorter one
 per `###`. The line for the section being read is `color-accent`; the others
 are a muted gray. The current section is the last heading above a line a
-quarter of the way down the window, tracked with an IntersectionObserver.
+quarter of the way down the window, or the last section when the page is
+scrolled to the end. Scroll and resize update it.
 
 Hovering the lines, or tabbing into them, shows the section names as a plain
 list in a small bordered box beside the lines: text only, the current name in

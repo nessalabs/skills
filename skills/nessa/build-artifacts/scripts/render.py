@@ -775,34 +775,20 @@ SECTIONS_SCRIPT = """<script>
     });
   }
 
-  if ("IntersectionObserver" in window) {
-    // Pixel margin, not a percentage. The spec resolves every percentage
-    // rootMargin against the root's width, so "-75%" is not a quarter of
-    // the height. The margin is rebuilt once the window stops changing.
-    var cross = null;
-    var resizeTimer = 0;
-    function quarterMargin() {
-      return "0px 0px -" + Math.round(window.innerHeight * 0.75) + "px 0px";
-    }
-    function watchQuarter() {
-      if (cross) cross.disconnect();
-      cross = new IntersectionObserver(mark, { rootMargin: quarterMargin() });
-      heads.forEach(function (h) { if (h) cross.observe(h); });
-    }
-    watchQuarter();
-    // A second observer fires when any block enters or leaves the window,
-    // which covers a long jump that skips the quarter line.
-    var view = new IntersectionObserver(mark);
-    Array.prototype.forEach.call(document.querySelectorAll(".doc-body > *, .doc-footer"), function (el) { view.observe(el); });
-    window.addEventListener("resize", function () {
+  // Scroll and resize, one measurement per frame. A short last section
+  // never reaches the quarter line, so the end-of-page rule in mark() has
+  // to run on the way to the bottom, not only when an observer fires.
+  var scheduled = false;
+  function onMove() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
       mark();
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(watchQuarter, 150);
     });
-  } else {
-    window.addEventListener("scroll", mark, { passive: true });
-    window.addEventListener("resize", mark);
   }
+  window.addEventListener("scroll", onMove, { passive: true });
+  window.addEventListener("resize", onMove);
   mark();
 
   // Esc closes the list; picking a name closes it until the pointer leaves.
