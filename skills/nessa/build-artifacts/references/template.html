@@ -68,7 +68,6 @@
   --space-7: 3rem;
   --space-8: 4rem;
   --measure: 46rem;
-  --toc-width: 14rem;
   --radius: 10px;
   --radius-sm: 6px;
   --border-width: 1px;
@@ -170,14 +169,6 @@ hr { border: none; border-top: var(--border-width) solid var(--color-border); ma
 .meta { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); font-size: var(--text-sm); color: var(--color-muted); margin: 0; padding: 0; list-style: none; }
 .meta li { margin: 0; }
 
-/* ---------- Table of contents ---------- */
-.toc { border-top: var(--border-width) solid var(--color-border); border-bottom: var(--border-width) solid var(--color-border); padding: var(--space-4) 0; margin: 0 0 var(--space-6); }
-.toc h2 { font-size: var(--text-sm); font-variant-caps: all-small-caps; letter-spacing: 0.06em; font-weight: 600; color: var(--color-muted); border: 0; padding: 0; margin: 0 0 var(--space-2); }
-.toc ol { columns: 2; column-gap: var(--space-6); margin: 0; padding-left: 1.3em; font-size: var(--text-sm); }
-.toc li { break-inside: avoid; margin: 0 0 var(--space-1); }
-.toc a { color: var(--color-text); text-decoration: none; }
-.toc a:hover { color: var(--color-accent); text-decoration: underline; }
-
 /* ---------- Labels and status: plain text ---------- */
 .provenance { font-style: italic; font-weight: 400; color: var(--color-muted); }
 .caption > .provenance { font-style: italic; }
@@ -259,92 +250,51 @@ ul.sources > li { margin: var(--space-2) 0; }
 
 .doc-footer { margin-top: var(--space-8); padding-top: var(--space-4); border-top: var(--border-width) solid var(--color-border); font-size: var(--text-xs); color: var(--color-muted); }
 
-/* ---------- Sidebar contents (left by default, or right) ----------
-   Plain text only: no side bar, no accent border, no pill or dot. The current
-   section is shown by weight and text color. With JS off the sidebar is a
-   static list (beside the text on wide screens, above it on narrow ones). */
-.toc-side { font-size: var(--text-sm); line-height: 1.4; margin: 0 0 var(--space-6); }
-.toc-head { display: flex; align-items: center; justify-content: flex-start; gap: 0.4em; margin-bottom: var(--space-2); }
-.toc-title { margin: 0; font-variant-caps: all-small-caps; letter-spacing: 0.06em; font-weight: 650; color: var(--color-muted); }
-.toc-close { margin-left: auto; }
-.toc-side ol { list-style: none; margin: 0; padding: 0; }
-.toc-side li { margin: 0; }
-.toc-side ol ol { padding-left: var(--space-3); }
-.toc-side a { display: block; padding: 0.3em 0; color: var(--color-muted); text-decoration: none; }
-.toc-side a:hover { color: var(--color-text); text-decoration: underline; }
-.toc-side a[aria-current="true"] { color: var(--color-text); font-weight: 650; }
-.toc-btn { font: inherit; font-size: var(--text-sm); color: var(--color-muted); background: none; border: 0; padding: 0.2em 0; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: var(--color-border); }
-.toc-btn:hover { color: var(--color-text); text-decoration-color: currentColor; }
-.toc-btn:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
-.toc-btn.toc-icon {
-  display: inline-flex; align-items: center; justify-content: center;
-  gap: 0.4em; width: auto; height: 1.4rem; padding: 0 0.15em;
-  text-decoration: none; color: var(--color-muted);
-  background: none; border: 0; border-radius: 0;
-  font-variant-caps: all-small-caps; letter-spacing: 0.06em; font-weight: 650;
+/* ---------- Section indicator ----------
+   One short line per ## section (a shorter one per ###), just left of the
+   reading column. The line for the section being read is the accent color;
+   the rest are muted. Hover or focus shows the section names as a plain list.
+   No side bar, pill, badge or dot. The column itself stays centered. */
+main { position: relative; }
+h2[id], h3[id] { scroll-margin-top: var(--space-5); }
+.sections { position: absolute; z-index: 20; top: 2.15rem; bottom: 0; right: 100%; width: 2rem; pointer-events: none; }
+.sections-inner { position: sticky; top: var(--space-6); pointer-events: auto; }
+.sections-ticks { display: flex; flex-direction: column; align-items: flex-start; width: 16px; }
+.sections-ticks a { display: block; width: 16px; padding: 2.5px 0; }
+.sections-ticks a.sub { width: 10px; }
+.sections-ticks span { display: block; height: 2px; border-radius: 1px; background: color-mix(in srgb, var(--color-muted) 55%, transparent); }
+.sections-ticks a:hover span { background: var(--color-text); }
+.sections-ticks a[aria-current] span { background: var(--color-accent); }
+.sections-pop {
+  position: absolute; top: calc(-1 * var(--space-3)); left: calc(16px + var(--space-2)); z-index: 20;
+  width: max-content; max-width: 18rem; max-height: calc(100vh - 2 * var(--space-6)); overflow-y: auto;
+  margin: 0; padding: var(--space-2) var(--space-4);
+  background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.12);
+  font-size: var(--text-sm); line-height: 1.35;
+  opacity: 0; pointer-events: none;
 }
-.toc-btn.toc-icon:hover,
-.toc-btn.toc-icon:focus-visible { color: var(--color-text); text-decoration: none; }
-.toc-btn.toc-icon:focus-visible { outline: 1px solid var(--color-text); outline-offset: 2px; }
-.toc-btn.toc-icon svg { display: block; width: 20px; height: 20px; flex: none; overflow: visible; }
-.toc-btn[hidden], .toc-scrim[hidden] { display: none; }
-.toc-close, .toc-open, .toc-btn.toc-icon.toc-open { display: none; }
-
-@media (min-width: 1000px) {
-  /* Sidebar + gap + reading column are one tight group, centered in the
-     viewport so leftover space is equal on both sides. The gap stays fixed;
-     it never stretches. When the sidebar is hidden the text recenters, with
-     the toggle tucked beside it. */
-  .layout.has-toc {
-    display: grid;
-    column-gap: var(--space-6);
-    align-items: start;
-    justify-content: center;
-    width: 100%;
-    padding-left: var(--space-6);
-    padding-right: var(--space-6);
-  }
-  .layout.has-toc > main { grid-row: 1; margin: 0; max-width: var(--measure); width: 100%; }
-  .layout.has-toc > .toc-side {
-    grid-row: 1;
-    position: sticky;
-    top: var(--space-6);
-    max-height: calc(100vh - 2 * var(--space-6));
-    overflow-y: auto;
-    margin: 0;
-    padding-top: 0;
-  }
-  .layout.toc-left { grid-template-columns: var(--toc-width) minmax(0, var(--measure)); }
-  .layout.toc-left > .toc-side { grid-column: 1; }
-  .layout.toc-left > main { grid-column: 2; }
-  .layout.toc-right { grid-template-columns: minmax(0, var(--measure)) var(--toc-width); }
-  .layout.toc-right > main { grid-column: 1; }
-  .layout.toc-right > .toc-side { grid-column: 2; }
-  .layout.toc-collapsed { grid-template-columns: 1fr minmax(0, var(--measure)) 1fr; }
-  .layout.toc-collapsed > main { grid-column: 2; }
-  .layout.toc-left.toc-collapsed > .toc-side { grid-column: 1; justify-self: end; width: auto; max-height: none; overflow: visible; }
-  .layout.toc-right.toc-collapsed > .toc-side { grid-column: 3; justify-self: start; width: auto; max-height: none; overflow: visible; }
-  .layout.toc-collapsed > .toc-side .toc-title { display: none; }
-  .layout.toc-collapsed > .toc-side .toc-head { margin: 0; }
-  .layout.toc-left.toc-collapsed > .toc-side .toc-head { justify-content: flex-end; }
-  .layout.toc-right.toc-collapsed > .toc-side .toc-head { justify-content: flex-start; }
+.sections-pop ol { list-style: none; margin: 0; padding: 0; }
+.sections-pop li { margin: 0; }
+.sections-pop a { display: block; padding: 0.3em 0; color: var(--color-muted); text-decoration: none; }
+.sections-pop a.sub { padding-left: var(--space-3); }
+.sections-pop a:hover { color: var(--color-text); text-decoration: underline; }
+.sections-pop a[aria-current] { color: var(--color-text); font-weight: 650; }
+.sections-inner:hover .sections-pop,
+.sections-inner:focus-within .sections-pop { opacity: 1; pointer-events: auto; }
+.sections-inner.is-closed .sections-pop { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .sections-pop { transition: opacity 0.12s ease; }
+  .sections-ticks span { transition: background-color 0.15s ease; }
 }
-
-@media (max-width: 999.98px) {
-  .js .layout.has-toc > .toc-side { position: fixed; top: 0; bottom: 0; z-index: 30; width: min(20rem, 86vw); margin: 0; padding: var(--space-5); overflow-y: auto; background: var(--color-surface); box-shadow: 0 0 32px rgb(0 0 0 / 0.18); visibility: hidden; transform: translateX(100%); transition: transform 0.18s ease, visibility 0s linear 0.18s; }
-  .js .layout.toc-right > .toc-side { right: 0; }
-  .js .layout.toc-left > .toc-side { left: 0; transform: translateX(-100%); }
-  .js.toc-panel-open .layout.has-toc > .toc-side { visibility: visible; transform: none; transition: transform 0.18s ease; }
-  .js .toc-btn.toc-icon.toc-toggle { display: none; }
-  .js .toc-close { display: inline; }
-  .js .toc-btn.toc-icon.toc-open { display: inline-flex; position: fixed; top: var(--space-3); right: var(--space-3); left: auto; z-index: 20; background: none; width: auto; height: auto; padding: 0.15em 0.2em; justify-content: flex-start; }
-  .js .toc-btn.toc-icon.toc-open.at-left { right: auto; left: var(--space-3); }
-  .toc-scrim { position: fixed; inset: 0; z-index: 25; background: rgb(0 0 0 / 0.28); }
-  .toc-side a { padding: 0.45em 0; }
-  .js .layout.has-toc { padding-top: var(--space-7); }
+/* The indicator needs room left of the column; give the page equal side
+   padding so the column stays centered. Narrow screens hide it. */
+@media (min-width: 700px) {
+  .layout.has-sections { padding-left: var(--space-7); padding-right: var(--space-7); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .toc-side { transition: none !important; }
+@media (max-width: 699.98px) {
+  .sections { display: none; }
 }
 
 @media (max-width: 640px) {
@@ -352,7 +302,6 @@ ul.sources > li { margin: var(--space-2) 0; }
   .idea-grid > .idea:last-child:nth-child(odd):not(:first-child) dl { display: block; }
   html { font-size: 16px; }
   .layout { padding: var(--space-6) var(--space-4) var(--space-7); }
-  .toc ol { columns: 1; }
 }
 
 /* ---------- Print ---------- */
@@ -382,9 +331,8 @@ ul.sources > li { margin: var(--space-2) 0; }
   }
   html { font-size: 11pt; }
   main { max-width: none; padding: 0; }
-  .layout { display: block !important; padding: 0; }
-  .toc-side, .toc-open, .toc-scrim { display: none !important; }
-  .toc { display: none; }
+  .layout, .layout.has-sections { padding: 0; }
+  .sections { display: none !important; }
   h2, h3, .caption { break-after: avoid; }
   .idea, figure.diagram, figure.quote, .lead, tr, ol.ranked > li, ol.invariants > li { break-inside: avoid; }
   .idea-grid { display: block; }
@@ -415,21 +363,19 @@ html[data-callout="tint"] .lead { background: var(--color-accent-soft); border-c
 </style>
 </head>
 <body>
-{{TOC_OPEN}}
 <div class="layout{{LAYOUT_CLASS}}">
-{{TOC_SIDE}}
 <main>
+{{SECTIONS}}
 <header class="doc-header">
 {{HEADER}}
 </header>
-{{TOC}}
 <article class="doc-body">
 {{BODY}}
 </article>
 <footer class="doc-footer">{{FOOTER}}</footer>
 </main>
 </div>
-{{TOC_SCRIPT}}
+{{SECTIONS_SCRIPT}}
 {{MERMAID}}
 </body>
 </html>
