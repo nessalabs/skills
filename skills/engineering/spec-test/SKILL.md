@@ -119,8 +119,9 @@ The adversarial reviewer must:
 - Fix every blocking gap or counterexample in the plan and re-run the formal
   check on the changed part.
 - If a finding involves pushing back on the user's original guidance or a
-  product tradeoff, present the concise options and recommendation
-  ([`wdym`](../wdym/SKILL.md#asking-a-person-to-decide)) before writing code.
+  product tradeoff, present the concise options and recommendation before
+  writing code (read [`wdym`](../wdym/SKILL.md#asking-a-person-to-decide) only
+  if you have not already loaded it).
 - Once the plan clears review, hand off to [`coding`](../coding/SKILL.md) to
   implement (landing any preparatory refactoring commit first).
 
