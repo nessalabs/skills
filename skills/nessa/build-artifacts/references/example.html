@@ -68,7 +68,6 @@
   --space-7: 3rem;
   --space-8: 4rem;
   --measure: 46rem;
-  --toc-width: 14rem;
   --radius: 10px;
   --radius-sm: 6px;
   --border-width: 1px;
@@ -170,14 +169,6 @@ hr { border: none; border-top: var(--border-width) solid var(--color-border); ma
 .meta { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); font-size: var(--text-sm); color: var(--color-muted); margin: 0; padding: 0; list-style: none; }
 .meta li { margin: 0; }
 
-/* ---------- Table of contents ---------- */
-.toc { border-top: var(--border-width) solid var(--color-border); border-bottom: var(--border-width) solid var(--color-border); padding: var(--space-4) 0; margin: 0 0 var(--space-6); }
-.toc h2 { font-size: var(--text-sm); font-variant-caps: all-small-caps; letter-spacing: 0.06em; font-weight: 600; color: var(--color-muted); border: 0; padding: 0; margin: 0 0 var(--space-2); }
-.toc ol { columns: 2; column-gap: var(--space-6); margin: 0; padding-left: 1.3em; font-size: var(--text-sm); }
-.toc li { break-inside: avoid; margin: 0 0 var(--space-1); }
-.toc a { color: var(--color-text); text-decoration: none; }
-.toc a:hover { color: var(--color-accent); text-decoration: underline; }
-
 /* ---------- Labels and status: plain text ---------- */
 .provenance { font-style: italic; font-weight: 400; color: var(--color-muted); }
 .caption > .provenance { font-style: italic; }
@@ -259,92 +250,51 @@ ul.sources > li { margin: var(--space-2) 0; }
 
 .doc-footer { margin-top: var(--space-8); padding-top: var(--space-4); border-top: var(--border-width) solid var(--color-border); font-size: var(--text-xs); color: var(--color-muted); }
 
-/* ---------- Sidebar contents (left by default, or right) ----------
-   Plain text only: no side bar, no accent border, no pill or dot. The current
-   section is shown by weight and text color. With JS off the sidebar is a
-   static list (beside the text on wide screens, above it on narrow ones). */
-.toc-side { font-size: var(--text-sm); line-height: 1.4; margin: 0 0 var(--space-6); }
-.toc-head { display: flex; align-items: center; justify-content: flex-start; gap: 0.4em; margin-bottom: var(--space-2); }
-.toc-title { margin: 0; font-variant-caps: all-small-caps; letter-spacing: 0.06em; font-weight: 650; color: var(--color-muted); }
-.toc-close { margin-left: auto; }
-.toc-side ol { list-style: none; margin: 0; padding: 0; }
-.toc-side li { margin: 0; }
-.toc-side ol ol { padding-left: var(--space-3); }
-.toc-side a { display: block; padding: 0.3em 0; color: var(--color-muted); text-decoration: none; }
-.toc-side a:hover { color: var(--color-text); text-decoration: underline; }
-.toc-side a[aria-current="true"] { color: var(--color-text); font-weight: 650; }
-.toc-btn { font: inherit; font-size: var(--text-sm); color: var(--color-muted); background: none; border: 0; padding: 0.2em 0; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-color: var(--color-border); }
-.toc-btn:hover { color: var(--color-text); text-decoration-color: currentColor; }
-.toc-btn:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
-.toc-btn.toc-icon {
-  display: inline-flex; align-items: center; justify-content: center;
-  gap: 0.4em; width: auto; height: 1.4rem; padding: 0 0.15em;
-  text-decoration: none; color: var(--color-muted);
-  background: none; border: 0; border-radius: 0;
-  font-variant-caps: all-small-caps; letter-spacing: 0.06em; font-weight: 650;
+/* ---------- Section indicator ----------
+   One short line per ## section (a shorter one per ###), just left of the
+   reading column. The line for the section being read is the accent color;
+   the rest are muted. Hover or focus shows the section names as a plain list.
+   No side bar, pill, badge or dot. The column itself stays centered. */
+main { position: relative; }
+h2[id], h3[id] { scroll-margin-top: var(--space-5); }
+.sections { position: absolute; z-index: 20; top: 2.15rem; bottom: 0; right: 100%; width: 2rem; pointer-events: none; }
+.sections-inner { position: sticky; top: var(--space-6); pointer-events: auto; }
+.sections-ticks { display: flex; flex-direction: column; align-items: flex-start; width: 16px; }
+.sections-ticks a { display: block; width: 16px; padding: 2.5px 0; }
+.sections-ticks a.sub { width: 10px; }
+.sections-ticks span { display: block; height: 2px; border-radius: 1px; background: color-mix(in srgb, var(--color-muted) 55%, transparent); }
+.sections-ticks a:hover span { background: var(--color-text); }
+.sections-ticks a[aria-current] span { background: var(--color-accent); }
+.sections-pop {
+  position: absolute; top: calc(-1 * var(--space-3)); left: calc(16px + var(--space-2)); z-index: 20;
+  width: max-content; max-width: 18rem; max-height: calc(100vh - 2 * var(--space-6)); overflow-y: auto;
+  margin: 0; padding: var(--space-2) var(--space-4);
+  background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.12);
+  font-size: var(--text-sm); line-height: 1.35;
+  opacity: 0; pointer-events: none;
 }
-.toc-btn.toc-icon:hover,
-.toc-btn.toc-icon:focus-visible { color: var(--color-text); text-decoration: none; }
-.toc-btn.toc-icon:focus-visible { outline: 1px solid var(--color-text); outline-offset: 2px; }
-.toc-btn.toc-icon svg { display: block; width: 20px; height: 20px; flex: none; overflow: visible; }
-.toc-btn[hidden], .toc-scrim[hidden] { display: none; }
-.toc-close, .toc-open, .toc-btn.toc-icon.toc-open { display: none; }
-
-@media (min-width: 1000px) {
-  /* Sidebar + gap + reading column are one tight group, centered in the
-     viewport so leftover space is equal on both sides. The gap stays fixed;
-     it never stretches. When the sidebar is hidden the text recenters, with
-     the toggle tucked beside it. */
-  .layout.has-toc {
-    display: grid;
-    column-gap: var(--space-6);
-    align-items: start;
-    justify-content: center;
-    width: 100%;
-    padding-left: var(--space-6);
-    padding-right: var(--space-6);
-  }
-  .layout.has-toc > main { grid-row: 1; margin: 0; max-width: var(--measure); width: 100%; }
-  .layout.has-toc > .toc-side {
-    grid-row: 1;
-    position: sticky;
-    top: var(--space-6);
-    max-height: calc(100vh - 2 * var(--space-6));
-    overflow-y: auto;
-    margin: 0;
-    padding-top: 0;
-  }
-  .layout.toc-left { grid-template-columns: var(--toc-width) minmax(0, var(--measure)); }
-  .layout.toc-left > .toc-side { grid-column: 1; }
-  .layout.toc-left > main { grid-column: 2; }
-  .layout.toc-right { grid-template-columns: minmax(0, var(--measure)) var(--toc-width); }
-  .layout.toc-right > main { grid-column: 1; }
-  .layout.toc-right > .toc-side { grid-column: 2; }
-  .layout.toc-collapsed { grid-template-columns: 1fr minmax(0, var(--measure)) 1fr; }
-  .layout.toc-collapsed > main { grid-column: 2; }
-  .layout.toc-left.toc-collapsed > .toc-side { grid-column: 1; justify-self: end; width: auto; max-height: none; overflow: visible; }
-  .layout.toc-right.toc-collapsed > .toc-side { grid-column: 3; justify-self: start; width: auto; max-height: none; overflow: visible; }
-  .layout.toc-collapsed > .toc-side .toc-title { display: none; }
-  .layout.toc-collapsed > .toc-side .toc-head { margin: 0; }
-  .layout.toc-left.toc-collapsed > .toc-side .toc-head { justify-content: flex-end; }
-  .layout.toc-right.toc-collapsed > .toc-side .toc-head { justify-content: flex-start; }
+.sections-pop ol { list-style: none; margin: 0; padding: 0; }
+.sections-pop li { margin: 0; }
+.sections-pop a { display: block; padding: 0.3em 0; color: var(--color-muted); text-decoration: none; }
+.sections-pop a.sub { padding-left: var(--space-3); }
+.sections-pop a:hover { color: var(--color-text); text-decoration: underline; }
+.sections-pop a[aria-current] { color: var(--color-text); font-weight: 650; }
+.sections-inner:hover .sections-pop,
+.sections-inner:focus-within .sections-pop { opacity: 1; pointer-events: auto; }
+.sections-inner.is-closed .sections-pop { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .sections-pop { transition: opacity 0.12s ease; }
+  .sections-ticks span { transition: background-color 0.15s ease; }
 }
-
-@media (max-width: 999.98px) {
-  .js .layout.has-toc > .toc-side { position: fixed; top: 0; bottom: 0; z-index: 30; width: min(20rem, 86vw); margin: 0; padding: var(--space-5); overflow-y: auto; background: var(--color-surface); box-shadow: 0 0 32px rgb(0 0 0 / 0.18); visibility: hidden; transform: translateX(100%); transition: transform 0.18s ease, visibility 0s linear 0.18s; }
-  .js .layout.toc-right > .toc-side { right: 0; }
-  .js .layout.toc-left > .toc-side { left: 0; transform: translateX(-100%); }
-  .js.toc-panel-open .layout.has-toc > .toc-side { visibility: visible; transform: none; transition: transform 0.18s ease; }
-  .js .toc-btn.toc-icon.toc-toggle { display: none; }
-  .js .toc-close { display: inline; }
-  .js .toc-btn.toc-icon.toc-open { display: inline-flex; position: fixed; top: var(--space-3); right: var(--space-3); left: auto; z-index: 20; background: none; width: auto; height: auto; padding: 0.15em 0.2em; justify-content: flex-start; }
-  .js .toc-btn.toc-icon.toc-open.at-left { right: auto; left: var(--space-3); }
-  .toc-scrim { position: fixed; inset: 0; z-index: 25; background: rgb(0 0 0 / 0.28); }
-  .toc-side a { padding: 0.45em 0; }
-  .js .layout.has-toc { padding-top: var(--space-7); }
+/* The indicator needs room left of the column; give the page equal side
+   padding so the column stays centered. Narrow screens hide it. */
+@media (min-width: 700px) {
+  .layout.has-sections { padding-left: var(--space-7); padding-right: var(--space-7); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .toc-side { transition: none !important; }
+@media (max-width: 699.98px) {
+  .sections { display: none; }
 }
 
 @media (max-width: 640px) {
@@ -352,7 +302,6 @@ ul.sources > li { margin: var(--space-2) 0; }
   .idea-grid > .idea:last-child:nth-child(odd):not(:first-child) dl { display: block; }
   html { font-size: 16px; }
   .layout { padding: var(--space-6) var(--space-4) var(--space-7); }
-  .toc ol { columns: 1; }
 }
 
 /* ---------- Print ---------- */
@@ -382,9 +331,8 @@ ul.sources > li { margin: var(--space-2) 0; }
   }
   html { font-size: 11pt; }
   main { max-width: none; padding: 0; }
-  .layout { display: block !important; padding: 0; }
-  .toc-side, .toc-open, .toc-scrim { display: none !important; }
-  .toc { display: none; }
+  .layout, .layout.has-sections { padding: 0; }
+  .sections { display: none !important; }
   h2, h3, .caption { break-after: avoid; }
   .idea, figure.diagram, figure.quote, .lead, tr, ol.ranked > li, ol.invariants > li { break-inside: avoid; }
   .idea-grid { display: block; }
@@ -415,17 +363,15 @@ html[data-callout="tint"] .lead { background: var(--color-accent-soft); border-c
 </style>
 </head>
 <body>
-<button type="button" class="toc-btn toc-icon toc-open at-left" aria-expanded="false" aria-controls="toc-side" aria-label="Show contents" title="Show contents" hidden><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.25" y="3.25" width="13.5" height="13.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 3.25v13.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="toc-open-label">Contents</span></button><div class="toc-scrim" hidden></div>
-<div class="layout has-toc toc-left">
-<aside class="toc-side" id="toc-side" aria-labelledby="toc-title"><div class="toc-head"><p class="toc-title" id="toc-title">Contents</p><button type="button" class="toc-btn toc-icon toc-toggle" aria-expanded="true" aria-controls="toc-list" aria-label="Hide contents" title="Hide contents" hidden><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><rect x="3.25" y="3.25" width="13.5" height="13.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 3.25v13.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button><button type="button" class="toc-btn toc-close" hidden>Close</button></div><nav id="toc-list" aria-labelledby="toc-title"><ol><li><a href="#the-short-version">The short version</a></li><li><a href="#what-users-told-us">What users told us</a></li><li><a href="#where-the-app-stands">Where the app stands</a></li><li><a href="#options-compared">Options compared</a></li><li><a href="#what-to-do-first">What to do first</a></li><li><a href="#ideas">Ideas</a></li><li><a href="#how-one-edit-moves">How one edit moves</a><ol><li><a href="#what-must-always-hold">What must always hold</a></li></ol></li><li><a href="#what-to-skip">What to skip</a></li><li><a href="#risks-and-open-questions">Risks and open questions</a><ol><li><a href="#risks">Risks</a></li><li><a href="#open-questions">Open questions</a></li></ol></li><li><a href="#how-this-page-was-made">How this page was made</a></li></ol></nav></aside>
+<div class="layout has-sections">
 <main>
+<nav class="sections" aria-label="Sections"><div class="sections-inner"><div class="sections-ticks" aria-hidden="true"><a href="#the-short-version" tabindex="-1" aria-label="The short version" title="The short version"><span></span></a><a href="#what-users-told-us" tabindex="-1" aria-label="What users told us" title="What users told us"><span></span></a><a href="#where-the-app-stands" tabindex="-1" aria-label="Where the app stands" title="Where the app stands"><span></span></a><a href="#options-compared" tabindex="-1" aria-label="Options compared" title="Options compared"><span></span></a><a href="#what-to-do-first" tabindex="-1" aria-label="What to do first" title="What to do first"><span></span></a><a href="#ideas" tabindex="-1" aria-label="Ideas" title="Ideas"><span></span></a><a href="#how-one-edit-moves" tabindex="-1" aria-label="How one edit moves" title="How one edit moves"><span></span></a><a href="#what-must-always-hold" class="sub" tabindex="-1" aria-label="What must always hold" title="What must always hold"><span></span></a><a href="#what-to-skip" tabindex="-1" aria-label="What to skip" title="What to skip"><span></span></a><a href="#risks-and-open-questions" tabindex="-1" aria-label="Risks and open questions" title="Risks and open questions"><span></span></a><a href="#risks" class="sub" tabindex="-1" aria-label="Risks" title="Risks"><span></span></a><a href="#open-questions" class="sub" tabindex="-1" aria-label="Open questions" title="Open questions"><span></span></a><a href="#how-this-page-was-made" tabindex="-1" aria-label="How this page was made" title="How this page was made"><span></span></a></div><div class="sections-pop"><ol><li><a href="#the-short-version">The short version</a></li><li><a href="#what-users-told-us">What users told us</a></li><li><a href="#where-the-app-stands">Where the app stands</a></li><li><a href="#options-compared">Options compared</a></li><li><a href="#what-to-do-first">What to do first</a></li><li><a href="#ideas">Ideas</a></li><li><a href="#how-one-edit-moves">How one edit moves</a></li><li><a href="#what-must-always-hold" class="sub">What must always hold</a></li><li><a href="#what-to-skip">What to skip</a></li><li><a href="#risks-and-open-questions">Risks and open questions</a></li><li><a href="#risks" class="sub">Risks</a></li><li><a href="#open-questions" class="sub">Open questions</a></li><li><a href="#how-this-page-was-made">How this page was made</a></li></ol></div></div></nav>
 <header class="doc-header">
 <p class="eyebrow">Decision brief</p>
 <h1>Example brief: should Acme Notes add offline sync?</h1>
 <p class="summary">A sample brief about a made-up app, written to show every component. The answer: build offline sync for one device first, and skip real-time collaboration.</p>
 <ul class="meta"><li>Nov 27, 2026</li><li>Sample content</li></ul>
 </header>
-
 <article class="doc-body">
 <h2 id="the-short-version">The short version</h2>
 <p>Acme Notes loses edits when the laptop goes offline, and that is the top complaint in the sample support log. The app already saves every edit locally, so the missing piece is sending those saved edits once the connection is back.</p>
@@ -512,99 +458,89 @@ html[data-callout="tint"] .lead { background: var(--color-accent-soft); border-c
 </main>
 </div>
 <script>
-// Sidebar contents. Plain JS, no dependencies. Without JS the list is static.
+// Section indicator. Plain JS, no dependencies. Without JS the lines and the
+// hover list still work; only the current-section mark is missing.
 (function () {
-  var root = document.documentElement;
-  var side = document.getElementById("toc-side");
-  if (!side) return;
-  var layout = side.parentElement;
-  var list = document.getElementById("toc-list");
-  var toggle = side.querySelector(".toc-toggle");
-  var closeBtn = side.querySelector(".toc-close");
-  var openBtn = document.querySelector(".toc-open");
-  var scrim = document.querySelector(".toc-scrim");
-  var wide = window.matchMedia("(min-width: 1000px)");
-  var KEY = "nessa-artifact-toc-collapsed";
-  var lastFocus = null;
-  toggle.hidden = closeBtn.hidden = openBtn.hidden = false;
+  var nav = document.querySelector(".sections");
+  if (!nav) return;
+  var inner = nav.querySelector(".sections-inner");
+  var ticks = Array.prototype.slice.call(nav.querySelectorAll(".sections-ticks a"));
+  var names = Array.prototype.slice.call(nav.querySelectorAll(".sections-pop a"));
+  var heads = names.map(function (a) { return document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1))); });
+  var current = -1;
 
-  function saved() { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } }
-  function save(v) { try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {} }
-
-  function setCollapsed(collapsed) {
-    var c = collapsed && wide.matches;
-    layout.classList.toggle("toc-collapsed", c);
-    list.hidden = c;
-    toggle.setAttribute("aria-expanded", String(!c));
-    var label = c ? "Show contents" : "Hide contents";
-    toggle.setAttribute("aria-label", label);
-    toggle.setAttribute("title", label);
-  }
-  toggle.addEventListener("click", function () {
-    var c = !layout.classList.contains("toc-collapsed");
-    save(c);
-    setCollapsed(c);
-  });
-
-  function isOpen() { return root.classList.contains("toc-panel-open"); }
-  function openPanel() {
-    lastFocus = document.activeElement;
-    root.classList.add("toc-panel-open");
-    openBtn.setAttribute("aria-expanded", "true");
-    side.setAttribute("role", "dialog");
-    side.setAttribute("aria-modal", "true");
-    scrim.hidden = false;
-    closeBtn.focus();
-  }
-  function closePanel(returnFocus) {
-    if (!isOpen()) return;
-    root.classList.remove("toc-panel-open");
-    openBtn.setAttribute("aria-expanded", "false");
-    side.removeAttribute("role");
-    side.removeAttribute("aria-modal");
-    scrim.hidden = true;
-    if (returnFocus !== false) (lastFocus || openBtn).focus();
-  }
-  openBtn.addEventListener("click", openPanel);
-  closeBtn.addEventListener("click", function () { closePanel(); });
-  scrim.addEventListener("click", function () { closePanel(); });
-  side.addEventListener("click", function (e) {
-    if (!wide.matches && e.target.closest("a")) closePanel(false);
-  });
-  document.addEventListener("keydown", function (e) {
-    if (!isOpen()) return;
-    if (e.key === "Escape") { e.preventDefault(); closePanel(); return; }
-    if (e.key === "Tab") {
-      var f = side.querySelectorAll("button:not([hidden]), a[href]");
-      var vis = Array.prototype.filter.call(f, function (el) { return el.offsetParent !== null; });
-      if (!vis.length) return;
-      var first = vis[0], last = vis[vis.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    }
-  });
-  function onMode() { closePanel(false); setCollapsed(saved()); }
-  if (wide.addEventListener) wide.addEventListener("change", onMode); else wide.addListener(onMode);
-  onMode();
-
-  // Mark the section being read: the last heading above a line near the top.
-  var links = Array.prototype.slice.call(list.querySelectorAll("a"));
-  var heads = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
-  var ticking = false;
+  // The current section is the last heading above a line a quarter of the
+  // way down the window, or the last one when the page is scrolled to the end.
   function mark() {
-    ticking = false;
-    var line = window.innerHeight * 0.25, current = 0;
+    var line = window.innerHeight * 0.25, c = 0;
     for (var i = 0; i < heads.length; i++) {
-      if (heads[i] && heads[i].getBoundingClientRect().top <= line) current = i;
+      if (heads[i] && heads[i].getBoundingClientRect().top <= line) c = i;
     }
     var docH = document.documentElement.scrollHeight;
-    if (docH > window.innerHeight + 2 && window.innerHeight + window.scrollY >= docH - 2) current = heads.length - 1;
-    links.forEach(function (a, i) {
-      if (i === current) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    if (docH > window.innerHeight + 2 && window.innerHeight + window.scrollY >= docH - 2) c = heads.length - 1;
+    if (c === current) return;
+    current = c;
+    [ticks, names].forEach(function (list) {
+      list.forEach(function (a, i) {
+        if (i === c) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current");
+      });
     });
   }
-  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(mark); } }, { passive: true });
+
+  // Scroll and resize, one measurement per frame. A short last section
+  // never reaches the quarter line, so the end-of-page rule in mark() has
+  // to run on the way to the bottom, not only when an observer fires.
+  var scheduled = false;
+  function onMove() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      mark();
+    });
+  }
+  window.addEventListener("scroll", onMove, { passive: true });
+  window.addEventListener("resize", onMove);
   mark();
+
+  // Esc closes the list; picking a name closes it until the pointer leaves.
+  // A keyboard activation also moves focus to the section heading. Otherwise
+  // it stays on a link the list has just hidden, and the next Tab reopens it.
+  function close() { inner.classList.add("is-closed"); }
+  function reopen() { inner.classList.remove("is-closed"); }
+  function headingFor(a) {
+    var href = a && a.getAttribute && a.getAttribute("href");
+    if (!href || href.charAt(0) !== "#") return null;
+    try { return document.getElementById(decodeURIComponent(href.slice(1))); }
+    catch (err) { return null; }
+  }
+  function focusHeading(a) {
+    var target = headingFor(a);
+    if (!target) { if (a && a.blur) a.blur(); return; }
+    if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+    try { target.focus({ preventScroll: true }); }
+    catch (err) { target.focus(); }
+  }
+  inner.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var link = document.activeElement && document.activeElement.closest && document.activeElement.closest("a");
+    if (!link || !inner.contains(link)) return;
+    e.preventDefault();
+    close();
+    focusHeading(link);
+  });
+  inner.addEventListener("click", function (e) {
+    var a = e.target.closest("a");
+    if (!a) return;
+    close();
+    if (e.detail > 0) a.blur(); // a mouse click: do not leave the list held open by focus
+    else setTimeout(function () { focusHeading(a); }, 0);
+  });
+  inner.addEventListener("mouseenter", reopen);
+  inner.addEventListener("mouseleave", reopen);
+  inner.addEventListener("focusin", function (e) {
+    if (e.target.closest(".sections-pop a")) reopen();
+  });
 })();
 </script>
 <script type="module">

@@ -36,7 +36,7 @@ rules = [
 ]
 
 [components]
-toc = "left"          # left (sidebar) | right | inline (list above the text) | off; shown with 3+ sections
+toc = "auto"          # auto (section indicator left of the text, with 3+ sections) | off
 idea_layout = "grid"  # grid | stack
 mermaid = "cdn"       # cdn (loads mermaid from jsdelivr) | off (shows source)
 eyebrow = true        # show the document kind above the title

@@ -56,7 +56,7 @@ add_banned_words = ["game-changer"]
 add_rules = ["Spell out every acronym the first time."]
 
 [components]
-toc = "left"                  # left (sidebar) | right | inline | off
+toc = "auto"                  # auto (section indicator) | off
 idea_layout = "grid"          # grid | stack
 mermaid = "cdn"               # cdn | off
 eyebrow = true
@@ -75,33 +75,31 @@ judgment = "Our view"
 brief = "Decision brief"
 ```
 
-### Contents
+### Section indicator
 
-`components.toc` sets where the contents list goes. It appears only when the
-page has three or more `##` sections.
+`components.toc` turns the section indicator on (`auto`, the default) or off
+(`off`). It appears only when the page has three or more `##` sections.
 
-- `left`, the default: a sticky sidebar to the left of the text, listing
-  `##` and `###` headings. On a wide screen the sidebar, a short fixed gap,
-  and the reading column are one tight group, centered so leftover space is
-  equal on both sides. It marks the section being read with bold, darker
-  text, and collapses with a plain sidebar-panel icon (a rounded rectangle
-  with a vertical divider) that sits just after the "Contents" label. When
-  hidden, the text recenters and the same icon sits just left of the column,
-  aligned with the kicker; the choice is remembered in the browser's
-  localStorage. On screens under 1000px the same icon followed by the word
-  "Contents" opens a panel that slides in from the left; Esc or a click
-  outside closes it.
-  Plain inline JS, no dependencies. With JS off it is a static list. Print
-  hides it.
-- `right`: the same sidebar on the right of the text, still one centered
-  group. The panel icon is mirrored (narrow column on the right). When
-  collapsed the icon sits just right of the column. The narrow-screen
-  panel slides in from the right.
-- `inline`: a two-column list of `##` headings above the text.
-- `off`: no contents list.
+The indicator is a thin sticky column just left of the reading column, level
+with the title: one short horizontal line per `##` heading and a shorter one
+per `###`. The line for the section being read is `color-accent`; the others
+are a muted gray. The current section is the last heading above a line a
+quarter of the way down the window, or the last section when the page is
+scrolled to the end. Scroll and resize update it.
 
-The sidebar width is the `toc-width` token (14rem by default). The gap
-between the sidebar and the text is `--space-6`.
+Hovering the lines, or tabbing into them, shows the section names as a plain
+list in a small bordered box beside the lines: text only, the current name in
+bold. A click on a line or a name jumps to that section. From the keyboard,
+Enter and Esc close the list and leave focus on that section's heading.
+The names are the keyboard and screen reader links (`nav` with
+`aria-label="Sections"`, the current one marked `aria-current`); the lines
+repeat them for the mouse. Scrolling is smooth and the list fades, unless the
+reader asks for reduced motion.
+
+The reading column stays centered: the indicator sits in the left margin and
+takes no space from the layout. Under 700px wide it is hidden. Print hides
+it. Plain inline JS, no dependencies; with JS off the lines and the list still
+work, without the current-section mark.
 
 ### Component style
 
@@ -129,7 +127,7 @@ token a theme sets that is not in it. The groups are:
 - **Type:** `font-body`, `font-heading`, `font-mono`, `text-xs` to `text-3xl`,
   `leading`, `leading-tight`, `weight-heading`.
 - **Space and shape:** `space-1` to `space-8`, `measure`, `radius`,
-  `radius-sm`, `border-width`, `shadow`, `toc-width`.
+  `radius-sm`, `border-width`, `shadow`.
 
 A color set only under `[tokens]` applies to light mode; dark mode keeps its
 own default unless `[tokens.dark]` sets it, so a brand color picked for a

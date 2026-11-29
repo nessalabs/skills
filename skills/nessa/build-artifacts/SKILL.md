@@ -188,26 +188,18 @@ minimal.
 - The lead box is set apart by whitespace and a thin full border on a barely
   different background. No side bar.
 - Small-caps muted text for the page type, table headers and card field names.
-- Contents sit in a left sidebar by default (`components.toc = "left"`):
-  a sticky column of the `##` and `###` headings beside the reading column.
-  On a wide screen the sidebar, a short fixed gap, and the reading column
-  are one tight group, centered in the viewport so leftover space is equal
-  on the left and the right. A theme can move the sidebar to the right of
-  the text (still one centered group). The section being read is shown in
-  bold, darker text. A plain sidebar-panel icon (a rounded rectangle with
-  a vertical divider; mirrored when the sidebar is on the right) sits
-  just after the "Contents" label and collapses the list; the text
-  recenters, the same icon sits just left of the column aligned with the
-  kicker, and the choice is remembered. Below about 1000px wide the same
-  icon followed by the word "Contents" opens a panel that slides in from
-  the same side; Esc or a click outside closes it. No divider bar, no
-  marker on the current item. With JS off it is a static list, and print
-  leaves it out.
+- Pages with three or more `##` sections get a section indicator, not a
+  contents sidebar: a short horizontal line per section (a shorter one per
+  `###`) in a thin sticky column just left of the title. The line for the
+  section being read is the accent color; the rest are muted. Hovering or
+  focusing it shows the section names as a plain list, and a click on a
+  line or a name jumps there. The reading column stays centered. Under
+  700px wide it is hidden, and print leaves it out.
 - One readable column, about 46rem wide. Tables have hairline rules and no
   stripes. Cards only for parallel ideas. Diagrams sit in a thin bordered
   figure with a caption.
-- The accent color is for links only. No emojis or decorative icons. The
-  contents toggle is a plain sidebar-panel icon.
+- The accent color is for links and the current line of the section
+  indicator only. No emojis or decorative icons.
 - It works in light, dark and print.
 
 A user or project theme may opt back in to badges, pills, circled ranks,

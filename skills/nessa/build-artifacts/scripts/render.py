@@ -692,18 +692,15 @@ def render(args) -> int:
     if facts:
         header.append('<ul class="meta">' + "".join(f"<li>{html.escape(f)}</li>" for f in facts) + "</ul>")
 
-    toc_mode = comp.get("toc", "left")
-    if toc_mode not in ("left", "right", "inline", "off"):
-        warn(f"components.toc = {toc_mode!r} is not left, right, inline or off; using 'left'")
-        toc_mode = "left"
-    toc = toc_side = toc_open = toc_script = layout_class = ""
-    if len(r.toc) >= 3 and toc_mode == "inline":
-        items = "".join(f'<li><a href="#{i}">{html.escape(t)}</a></li>' for i, t in r.toc)
-        toc = f'<nav class="toc" aria-label="Contents"><h2>Contents</h2><ol>{items}</ol></nav>'
-    elif len(r.toc) >= 3 and toc_mode in ("left", "right"):
-        layout_class = f" has-toc toc-{toc_mode}"
-        toc_side, toc_open = sidebar(r.toc_all, toc_mode)
-        toc_script = TOC_SCRIPT
+    toc_mode = comp.get("toc", "auto")
+    if toc_mode not in ("auto", "off"):
+        warn(f"components.toc = {toc_mode!r} is not auto or off; using 'auto'")
+        toc_mode = "auto"
+    sections = sections_script = layout_class = ""
+    if len(r.toc) >= 3 and toc_mode == "auto":
+        layout_class = " has-sections"
+        sections = section_indicator(r.toc_all)
+        sections_script = SECTIONS_SCRIPT
 
     mermaid = ""
     if r.has_mermaid and comp.get("mermaid", "cdn") == "cdn":
@@ -720,10 +717,8 @@ def render(args) -> int:
            .replace("{{TITLE}}", html.escape(re.sub(r"\{[^}]*\}", "", title).strip()))
            .replace("{{THEME_CSS}}", theme_css(theme))
            .replace("{{HEADER}}", "\n".join(header))
-           .replace("{{TOC}}", toc)
-           .replace("{{TOC_SIDE}}", toc_side)
-           .replace("{{TOC_OPEN}}", toc_open)
-           .replace("{{TOC_SCRIPT}}", toc_script)
+           .replace("{{SECTIONS}}", sections)
+           .replace("{{SECTIONS_SCRIPT}}", sections_script)
            .replace("{{LAYOUT_CLASS}}", layout_class)
            .replace("{{BODY}}", body)
            .replace("{{FOOTER}}", footer)
@@ -733,143 +728,107 @@ def render(args) -> int:
     return 0
 
 
-def sidebar(entries: list[tuple[int, str, str]], side_name: str = "left") -> tuple[str, str]:
-    """The contents sidebar (left or right): h2 entries with h3 entries nested."""
-    parts, open_sub = [], False
+def section_indicator(entries: list[tuple[int, str, str]]) -> str:
+    """The section indicator: a short line per ## heading (shorter per ###)
+    and, shown on hover or focus, the same headings as a plain list of names.
+    The names are the real, keyboard-reachable links; the lines repeat them
+    for the mouse and are hidden from screen readers."""
+    ticks, names = [], []
     for level, ident, text in entries:
-        link = f'<a href="#{ident}">{html.escape(text)}</a>'
-        if level == 2:
-            if open_sub:
-                parts.append("</ol>")
-                open_sub = False
-            if parts:
-                parts.append("</li>")
-            parts.append(f"<li>{link}")
-        elif parts:
-            if not open_sub:
-                parts.append("<ol>")
-                open_sub = True
-            parts.append(f"<li>{link}</li>")
-    if open_sub:
-        parts.append("</ol>")
-    if parts:
-        parts.append("</li>")
-    # Sidebar-panel icon: a rounded rectangle with a vertical divider. The
-    # narrow column is on the left for toc=left, and mirrored for toc=right.
-    divider_x = "8" if side_name == "left" else "12"
-    icon = (
-        '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">'
-        '<rect x="3.25" y="3.25" width="13.5" height="13.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>'
-        f'<path d="M{divider_x} 3.25v13.5" fill="none" stroke="currentColor" stroke-width="1.5"/>'
-        '</svg>'
-    )
-    side = ('<aside class="toc-side" id="toc-side" aria-labelledby="toc-title">'
-            '<div class="toc-head"><p class="toc-title" id="toc-title">Contents</p>'
-            '<button type="button" class="toc-btn toc-icon toc-toggle" aria-expanded="true" aria-controls="toc-list" aria-label="Hide contents" title="Hide contents" hidden>'
-            f'{icon}</button>'
-            '<button type="button" class="toc-btn toc-close" hidden>Close</button></div>'
-            f'<nav id="toc-list" aria-labelledby="toc-title"><ol>{"".join(parts)}</ol></nav></aside>')
-    at = " at-left" if side_name == "left" else ""
-    opener = (f'<button type="button" class="toc-btn toc-icon toc-open{at}" aria-expanded="false" aria-controls="toc-side" aria-label="Show contents" title="Show contents" hidden>'
-              f'{icon}<span class="toc-open-label">Contents</span></button>'
-              '<div class="toc-scrim" hidden></div>')
-    return side, opener
+        sub = ' class="sub"' if level == 3 else ""
+        name = html.escape(text)
+        ticks.append(f'<a href="#{ident}"{sub} tabindex="-1" aria-label="{name}" title="{name}"><span></span></a>')
+        names.append(f'<li><a href="#{ident}"{sub}>{name}</a></li>')
+    return ('<nav class="sections" aria-label="Sections"><div class="sections-inner">'
+            f'<div class="sections-ticks" aria-hidden="true">{"".join(ticks)}</div>'
+            f'<div class="sections-pop"><ol>{"".join(names)}</ol></div>'
+            '</div></nav>')
 
 
-TOC_SCRIPT = """<script>
-// Sidebar contents. Plain JS, no dependencies. Without JS the list is static.
+SECTIONS_SCRIPT = """<script>
+// Section indicator. Plain JS, no dependencies. Without JS the lines and the
+// hover list still work; only the current-section mark is missing.
 (function () {
-  var root = document.documentElement;
-  var side = document.getElementById("toc-side");
-  if (!side) return;
-  var layout = side.parentElement;
-  var list = document.getElementById("toc-list");
-  var toggle = side.querySelector(".toc-toggle");
-  var closeBtn = side.querySelector(".toc-close");
-  var openBtn = document.querySelector(".toc-open");
-  var scrim = document.querySelector(".toc-scrim");
-  var wide = window.matchMedia("(min-width: 1000px)");
-  var KEY = "nessa-artifact-toc-collapsed";
-  var lastFocus = null;
-  toggle.hidden = closeBtn.hidden = openBtn.hidden = false;
+  var nav = document.querySelector(".sections");
+  if (!nav) return;
+  var inner = nav.querySelector(".sections-inner");
+  var ticks = Array.prototype.slice.call(nav.querySelectorAll(".sections-ticks a"));
+  var names = Array.prototype.slice.call(nav.querySelectorAll(".sections-pop a"));
+  var heads = names.map(function (a) { return document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1))); });
+  var current = -1;
 
-  function saved() { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } }
-  function save(v) { try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {} }
-
-  function setCollapsed(collapsed) {
-    var c = collapsed && wide.matches;
-    layout.classList.toggle("toc-collapsed", c);
-    list.hidden = c;
-    toggle.setAttribute("aria-expanded", String(!c));
-    var label = c ? "Show contents" : "Hide contents";
-    toggle.setAttribute("aria-label", label);
-    toggle.setAttribute("title", label);
-  }
-  toggle.addEventListener("click", function () {
-    var c = !layout.classList.contains("toc-collapsed");
-    save(c);
-    setCollapsed(c);
-  });
-
-  function isOpen() { return root.classList.contains("toc-panel-open"); }
-  function openPanel() {
-    lastFocus = document.activeElement;
-    root.classList.add("toc-panel-open");
-    openBtn.setAttribute("aria-expanded", "true");
-    side.setAttribute("role", "dialog");
-    side.setAttribute("aria-modal", "true");
-    scrim.hidden = false;
-    closeBtn.focus();
-  }
-  function closePanel(returnFocus) {
-    if (!isOpen()) return;
-    root.classList.remove("toc-panel-open");
-    openBtn.setAttribute("aria-expanded", "false");
-    side.removeAttribute("role");
-    side.removeAttribute("aria-modal");
-    scrim.hidden = true;
-    if (returnFocus !== false) (lastFocus || openBtn).focus();
-  }
-  openBtn.addEventListener("click", openPanel);
-  closeBtn.addEventListener("click", function () { closePanel(); });
-  scrim.addEventListener("click", function () { closePanel(); });
-  side.addEventListener("click", function (e) {
-    if (!wide.matches && e.target.closest("a")) closePanel(false);
-  });
-  document.addEventListener("keydown", function (e) {
-    if (!isOpen()) return;
-    if (e.key === "Escape") { e.preventDefault(); closePanel(); return; }
-    if (e.key === "Tab") {
-      var f = side.querySelectorAll("button:not([hidden]), a[href]");
-      var vis = Array.prototype.filter.call(f, function (el) { return el.offsetParent !== null; });
-      if (!vis.length) return;
-      var first = vis[0], last = vis[vis.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    }
-  });
-  function onMode() { closePanel(false); setCollapsed(saved()); }
-  if (wide.addEventListener) wide.addEventListener("change", onMode); else wide.addListener(onMode);
-  onMode();
-
-  // Mark the section being read: the last heading above a line near the top.
-  var links = Array.prototype.slice.call(list.querySelectorAll("a"));
-  var heads = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
-  var ticking = false;
+  // The current section is the last heading above a line a quarter of the
+  // way down the window, or the last one when the page is scrolled to the end.
   function mark() {
-    ticking = false;
-    var line = window.innerHeight * 0.25, current = 0;
+    var line = window.innerHeight * 0.25, c = 0;
     for (var i = 0; i < heads.length; i++) {
-      if (heads[i] && heads[i].getBoundingClientRect().top <= line) current = i;
+      if (heads[i] && heads[i].getBoundingClientRect().top <= line) c = i;
     }
     var docH = document.documentElement.scrollHeight;
-    if (docH > window.innerHeight + 2 && window.innerHeight + window.scrollY >= docH - 2) current = heads.length - 1;
-    links.forEach(function (a, i) {
-      if (i === current) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current");
+    if (docH > window.innerHeight + 2 && window.innerHeight + window.scrollY >= docH - 2) c = heads.length - 1;
+    if (c === current) return;
+    current = c;
+    [ticks, names].forEach(function (list) {
+      list.forEach(function (a, i) {
+        if (i === c) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current");
+      });
     });
   }
-  window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(mark); } }, { passive: true });
+
+  // Scroll and resize, one measurement per frame. A short last section
+  // never reaches the quarter line, so the end-of-page rule in mark() has
+  // to run on the way to the bottom, not only when an observer fires.
+  var scheduled = false;
+  function onMove() {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(function () {
+      scheduled = false;
+      mark();
+    });
+  }
+  window.addEventListener("scroll", onMove, { passive: true });
+  window.addEventListener("resize", onMove);
   mark();
+
+  // Esc closes the list; picking a name closes it until the pointer leaves.
+  // A keyboard activation also moves focus to the section heading. Otherwise
+  // it stays on a link the list has just hidden, and the next Tab reopens it.
+  function close() { inner.classList.add("is-closed"); }
+  function reopen() { inner.classList.remove("is-closed"); }
+  function headingFor(a) {
+    var href = a && a.getAttribute && a.getAttribute("href");
+    if (!href || href.charAt(0) !== "#") return null;
+    try { return document.getElementById(decodeURIComponent(href.slice(1))); }
+    catch (err) { return null; }
+  }
+  function focusHeading(a) {
+    var target = headingFor(a);
+    if (!target) { if (a && a.blur) a.blur(); return; }
+    if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+    try { target.focus({ preventScroll: true }); }
+    catch (err) { target.focus(); }
+  }
+  inner.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var link = document.activeElement && document.activeElement.closest && document.activeElement.closest("a");
+    if (!link || !inner.contains(link)) return;
+    e.preventDefault();
+    close();
+    focusHeading(link);
+  });
+  inner.addEventListener("click", function (e) {
+    var a = e.target.closest("a");
+    if (!a) return;
+    close();
+    if (e.detail > 0) a.blur(); // a mouse click: do not leave the list held open by focus
+    else setTimeout(function () { focusHeading(a); }, 0);
+  });
+  inner.addEventListener("mouseenter", reopen);
+  inner.addEventListener("mouseleave", reopen);
+  inner.addEventListener("focusin", function (e) {
+    if (e.target.closest(".sections-pop a")) reopen();
+  });
 })();
 </script>"""
 
