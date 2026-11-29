@@ -47,7 +47,7 @@ changes with `npx skills update`.
 
 ```bash
 git clone https://github.com/nessalabs/skills.git
-for s in coding system-architect pull-requests method trace test-gaps wdym; do
+for s in coding system-architect spec-test pull-requests method trace test-gaps wdym; do
   ln -sfn "$PWD/skills/skills/engineering/$s" ~/.claude/skills/$s
 done
 ```
@@ -59,13 +59,14 @@ Codex and other Agent Skills harnesses.
 
 ## The skills
 
-All seven are model-invoked: the agent reaches for them when a task fits, and
+All eight are model-invoked: the agent reaches for them when a task fits, and
 you can also type them.
 
 | Skill | Reach for it when |
 | --- | --- |
 | **[coding](skills/engineering/coding/SKILL.md)** | You are about to write or modify code. The problem-solving loop, what to settle before writing, how to write, failure-first design, performance method, and how to report what you did. |
 | **[system-architect](skills/engineering/system-architect/SKILL.md)** | You are designing a module, adding a dependency between two parts of a system, arguing about boundaries or layering, or a change has started touching more files than it should. |
+| **[spec-test](skills/engineering/spec-test/SKILL.md)** | You are about to implement a feature, refactor, or stateful change, or reviewing a plan. Captures User Intent, checks composable primitives and preparatory refactoring, and runs an independent adversarial review agent to formally verify the plan before coding. `/spec-test`. |
 | **[pull-requests](skills/engineering/pull-requests/SKILL.md)** | You are opening, describing, splitting, or reviewing a pull request, or writing a commit message. The description template, evidence per kind of claim, what blocks and what does not. |
 | **[method](skills/engineering/method/SKILL.md)** | You are investigating a defect, chasing a performance problem, weighing evidence, or deciding what to automate, test, or run in CI. |
 | **[trace](skills/engineering/trace/SKILL.md)** | You want the real runtime path of a feature, or where a delay, hang, or duplicate could come from. Walks the syntax tree one hop at a time; marks locks, waits, handoffs, and state; ends a debugging trace with suspects and probes. `/trace`. |
@@ -75,7 +76,7 @@ you can also type them.
 Each carries references that load only when the skill needs them: how to
 think in Rust and in React/TypeScript, and the testing rules, under `coding`;
 structure, concrete patterns, velocity diagnostics and decision records under
-`system-architect`; diagram conventions under `pull-requests`; call-path
+`system-architect`; adversarial plan review under `spec-test`; diagram conventions under `pull-requests`; call-path
 format and a parser-driven expand script under `trace`.
 
 Every lesson has exactly one owner among these files; the others point at it.
@@ -85,7 +86,7 @@ for adding a lesson are in the
 [engineering index](skills/engineering/README.md#how-the-set-is-organised).
 
 Skills are grouped into buckets under `skills/`, each with its own index:
-[`engineering`](skills/engineering/README.md), the seven above, and
+[`engineering`](skills/engineering/README.md), the eight above, and
 [`nessa`](skills/nessa/README.md), for Nessa itself.
 **[connect-a-computer](skills/nessa/connect-a-computer/SKILL.md)** gets another
 computer running agents for a Nessa hub over Tailscale.
