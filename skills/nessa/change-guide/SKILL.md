@@ -181,11 +181,11 @@ of the files, its `version`. Any edit after you read it makes it stale.
 The refusal names what is wrong. Fix that and send again.
 
 - **`guide_stale`**: the files changed since your read. Call `read_changes`
-  again. If the file list is the same, check your line ranges still point at
-  the right hunks and send with the new `version`. If files came or went,
-  update the parts first, reading any file that is new or changed. Read and
-  resend once. If that send is stale too, something is still editing the
-  files: tell the person and stop.
+  again and compare the two `files` lists. A file whose `newBlob` changed,
+  or that came or went, has new content: read its hunks again and fix every
+  sentence, diagram and line range that touches it. Then send with the new
+  `version`. Read and resend once. If that send is stale too, something is
+  still editing the files: tell the person and stop.
 - **`guide_incomplete`**: some files are in no part or group. The message
   names up to 20. Put each where it belongs (most go in Smaller changes) and
   send again; repeat until none are missing. A `guide_stale` on the way
