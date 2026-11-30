@@ -108,10 +108,11 @@ Write the guide **after your last edit**. The guide belongs to one exact state
 of the files, its `version`. Any edit after you read it makes it stale.
 
 1. **Call `read_changes`.** `ready` has a change, and `moved` is handled
-   below. Otherwise tell the person why and stop: `notRepository` (the folder is not in a git
-   repository), `elsewhere` (it is on another machine) or `folderMissing` (it
-   no longer exists). If the call itself is refused (git is missing or
-   failed), pass its message on and write the guide as Markdown instead.
+   below. Otherwise tell the person why and stop: `notRepository` (the
+   folder is not in a git repository), `elsewhere` (it is on another
+   machine) or `folderMissing` (it no longer exists). If the call itself is
+   refused (git is missing or failed), pass its message on and write the
+   guide as Markdown instead.
    The answer is one page of the files. While it has `next`, call
    `read_changes` again with `page: { version, offset: next }` and add its
    `files` to the ones you have. A `moved` answer means the listing you were
