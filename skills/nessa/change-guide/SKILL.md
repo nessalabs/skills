@@ -128,11 +128,11 @@ of the files, its `version`. Any edit after you read it makes it stale.
 
    Every `git diff` in this skill means that command. Read the file itself
    for an added row, and for a row git shows as all deleted while the file
-   is still on disk (it was dropped from the index but kept). For a row with `oldPath`, add `-M` and end with
-   `-- <oldPath> <path>`, so git pairs the move instead of showing the file
-   as all new. When `baseCommit` is null
-   the change is compared with nothing: every file is new, so read each one
-   whole.
+   is still on disk (it was dropped from the index but kept). For a row
+   with `oldPath`, add `-M` and end with `-- <oldPath> <path>`, so git
+   pairs the move instead of showing the file as all new. When
+   `baseCommit` is null the change is compared with nothing: every file is
+   new, so read each one whole.
 3. **Build the guide** in the shape below, using the paths exactly as
    `files` names them (a renamed file goes by its new `path`).
 4. **Call `set_change_guide { version, guide }`.** A `{ version }` answer
