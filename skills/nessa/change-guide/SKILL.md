@@ -120,7 +120,8 @@ of the files, its `version`. Any edit after you read it makes it stale.
    have, until you have every row: a file you have not seen could be the
    risky one. A `moved` answer means the gateway no longer keeps the listing
    you were paging (newer listings pushed it out, it sat unread for ten
-   minutes, or the gateway restarted): drop the rows you gathered and start again without `page`.
+   minutes, or the gateway restarted): drop the rows you gathered and
+   start again without `page`.
    If that happens twice more, tell the person the change could not be read
    and stop. A `ready` answer with no files means there is no change: tell
    the person and stop.
@@ -238,7 +239,8 @@ guide as Markdown instead.
   as `files` names it.
 - **`guide_bad_range`**: a line range is outside its file: past the end
   (for a deleted file, the end of the file as it was), `end` before
-  `start`, or in a file over 512 KiB. Fix it, or drop `lines` to mean the whole file.
+  `start`, or in a file over 512 KiB. Fix it, or drop `lines` to mean the
+  whole file.
 - **`guide_parts_out_of_range`**: keep between one and six parts: merge
   parts down to six, or lift the main idea out of Smaller changes into
   part 1.
