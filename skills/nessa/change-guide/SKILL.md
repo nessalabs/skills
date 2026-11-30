@@ -81,9 +81,9 @@ shows its explanation on the left and its hunks on the right.
      part; leave the range out to mean the whole file. A range covers the
      changed lines of one hunk or a few close ones, not a whole function,
      and one file can appear several times in a part with different ranges.
-     The hunk header `@@ -a,b +start,count @@` from `git diff -U0` gives
-     `start` and `end = start + count - 1`. A hunk that only deletes has
-     count 0: point at the line after it, or leave `lines` out.
+     Take ranges from `git diff -U0`, which shows changed lines with no
+     context around them. A hunk that only deletes lines has nothing on the
+     new side: point at the line just before it, or leave `lines` out.
 4. **Gather the rest in a last section, "Smaller changes".** Put tests, docs,
    renames, moved code, formatting and other follow-on changes here, grouped
    under short labels such as Tests, Docs and Refactors. Give it one sentence
@@ -106,13 +106,15 @@ Markdown in your reply and stop here.
 Write the guide **after your last edit**. The guide belongs to one exact state
 of the files, its `version`. Any edit after you read it makes it stale.
 
-1. **Call `read_changes`.** Only `state: "ready"` has a change. For
-   `notRepository`, `elsewhere` or `folderMissing`, tell the person there is
-   no change to guide and stop. Otherwise keep `version`, `files` and
+1. **Call `read_changes`.** Only `state: "ready"` has a change. Otherwise
+   tell the person why and stop: `notRepository` (the folder is not in a git
+   repository), `elsewhere` (it is on another machine) or `folderMissing` (it
+   no longer exists). If the call itself is refused (git is missing or
+   failed), pass its message on and write the guide as Markdown instead. Otherwise keep `version`, `files` and
    `repository.baseCommit`. Paths are relative to `root`, the repository's
    top folder. `files` is the list to cover, new untracked files included.
-   Read the hunks with git there: `git diff <baseCommit> -- <path>`, or the
-   file itself for an added one. When `baseCommit` is null the change is
+   Read the hunks with git there: `git diff -U0 <baseCommit> -- <path>`, or
+   the file itself for an added one. When `baseCommit` is null the change is
    compared with nothing: every file is new, so read each one whole.
 2. **Build the guide** in the shape below, using the paths exactly as
    `files` names them (a renamed file goes by its new `path`).
@@ -166,7 +168,8 @@ of the files, its `version`. Any edit after you read it makes it stale.
 - Count before you send. Longest texts, in characters: overview title 80,
   summary 600, each point 200, part title 120, part body 4,000, smaller
   summary 600, group label 80, actor label 64, step label 120, actor id 32.
-  `unchanged` is 600 bytes, so text outside ASCII counts for more. At most 16
+  Actor labels, step labels and `unchanged` count bytes, not characters, so
+  a character like `→` uses three of them. At most 16
   groups, and 256 KiB for the whole guide as JSON.
 - Plain text only: the app shows no Markdown, so write names like
   `drop_pane` bare.
