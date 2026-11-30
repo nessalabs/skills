@@ -114,8 +114,9 @@ of the files, its `version`. Any edit after you read it makes it stale.
    failed), pass its message on and write the guide as Markdown instead.
    The answer is one page of the files. While it has `next`, call
    `read_changes` again with `page: { version, offset: next }` and add its
-   `files` to the ones you have. A `moved` answer means the files changed
-   while you read: start again without `page`.
+   `files` to the ones you have. A `moved` answer means the listing you were
+   paging was replaced: drop the files you gathered and start again without
+   `page`.
 2. **Read the change.** Keep `version`, every page's `files` and
    `repository.baseCommit`. Paths are relative to `root`, the repository's
    top folder. `files` is the list to cover, new untracked files included.
@@ -176,15 +177,18 @@ of the files, its `version`. Any edit after you read it makes it stale.
   summary 600, group label 80, actor label 64, step label 120, actor id 32.
   Actor labels, step labels and `unchanged` count bytes, not characters, so
   a character like `→` uses three of them. At most 16 groups.
-- **The whole guide must fit in 60 KB (61,440 bytes) of JSON.** Every named
-  file costs its path plus about 15 bytes, and a range about 30 more.
+- **Keep the guide under about 56 KiB of JSON.** The app reads it back in one
+  answer of at most 61,440 bytes, which also carries the repository folder
+  and the version. Every named file costs its path plus about 15 bytes, and
+  a range about 30 more.
 - **`smaller.rest: { "label": "Other files" }`** covers every listed file
   that no part or group names; the app lists them by path after the groups.
   Name the files a reviewer should look at in parts and groups, then let
   `rest` take the ones nobody needs to read one by one: lockfiles,
   generated code, snapshots, bulk renames. On a change with hundreds of
-  files it is what keeps the guide inside 60 KB. Never let `rest` take a
-  risky file. Without `rest`, every file must be named.
+  files it is what keeps the guide small enough. Never let `rest` take a
+  risky file. Without `rest`, every file must be named. `rest` lives inside
+  `smaller`, which still needs its `summary` and at least one named group.
 - Plain text only: the app shows no Markdown, so write names like
   `drop_pane` bare.
 
@@ -214,7 +218,7 @@ The refusal names what is wrong. Fix that and send again.
   list with too few or too many items, or a `flow` that is not exactly
   `before` with `after`, or `unchanged` alone.
   Fix the field the message names.
-- **`guide_too_large`**: the guide is over 60 KB as JSON. Move the files
+- **`guide_too_large`**: the guide would not fit in one 61,440-byte answer. Move the files
   nobody needs to read one by one out of the groups and into `rest`, drop
   ranges in Smaller changes, then shorten the bodies.
 
