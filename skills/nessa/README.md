@@ -34,3 +34,9 @@ skills: a procedure someone follows, the way to think first, then the steps.
   `/install-ios-over-the-air` is invoked. The script
   [ota_page.py](./install-ios-over-the-air/scripts/ota_page.py) writes the
   page and manifest for one build.
+- **[change-guide](./change-guide/SKILL.md)**: write the review guide for a
+  change: an Overview (what changed, before and after sequence diagrams) and a
+  Guide that tells the change in a few parts, each grouping the hunks that
+  belong together, with tests, docs and tidy-ups gathered last. Reach for it
+  when finishing a change someone will review, or when `/change-guide` is
+  invoked.
