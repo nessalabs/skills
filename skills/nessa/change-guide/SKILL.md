@@ -109,12 +109,21 @@ Markdown in your reply and stop here.
 Write the guide **after your last edit**. The guide belongs to one exact state
 of the files, its `version`. Any edit after you read it makes it stale.
 
-1. **Call `read_changes`.** It answers the whole listing at once. Only
-   `ready` has a change. Otherwise tell the person why and stop:
-   `notRepository` (the folder is not in a git repository), `elsewhere` (it
-   is on another machine) or `folderMissing` (it no longer exists). If the
-   call itself is refused (git is missing or failed), pass its message on
-   and write the guide as Markdown instead.
+1. **Call `read_changes`.** `ready` has a change, and `moved` is handled
+   below. Otherwise tell the person why and stop: `notRepository` (the
+   folder is not in a git repository), `elsewhere` (it is on another
+   machine) or `folderMissing` (it no longer exists). If the call itself is
+   refused (git is missing or failed), pass its message on and write the
+   guide as Markdown instead. Each answer holds up to 100 rows. While it
+   has `next`, call `read_changes` again with
+   `page: { version, offset: next }` and add its `files` to the ones you
+   have, until you have every row: a file you have not seen could be the
+   risky one. A `moved` answer means the gateway no longer keeps the listing
+   you were paging (other reads of the folder pushed it out, or the gateway
+   restarted): drop the rows you gathered and start again without `page`.
+   If that happens twice more, tell the person the change could not be read
+   and stop. A `ready` answer with no files means there is no change: tell
+   the person and stop.
 2. **Read the change.** Keep `version`, `files` and
    `repository.baseCommit`. Paths are relative to `root`, the repository's
    top folder. `files` is the list to cover, new untracked files included.
@@ -211,15 +220,15 @@ fix that and send again. Any other refusal (git missing or failed, the
 folder gone) is not about the guide: pass its message on and write the
 guide as Markdown instead.
 
-- **`guide_stale`**: the files or the base changed since your read. Call
-  `read_changes` again, then read every file again the way step 2 did: `git
-  diff` against the new answer's `repository.baseCommit`, and the file
-  itself for each one you read whole (git diff shows nothing for a new,
-  untracked file). A file whose hunks or text differ from what you read, or
-  that came or went, has new content: fix every sentence, diagram and line
-  range that touches it. Then send with the new `version`. Read and resend
-  once. If that send is stale too, something is still editing the files:
-  tell the person and stop.
+- **`guide_stale`**: the files or the base changed since your read. Read
+  every page of `read_changes` again, then read every file again the way
+  step 2 did: `git diff` against the new answer's
+  `repository.baseCommit`, and the file itself for each one you read whole
+  (git diff shows nothing for a new, untracked file). A file whose hunks or
+  text differ from what you read, or that came or went, has new content:
+  fix every sentence, diagram and line range that touches it. Then send
+  with the new `version`. Read and resend once. If that send is stale too,
+  something is still editing the files: tell the person and stop.
 - **`guide_incomplete`**: some files are in no part or group. The message
   names up to 20. Put each where it belongs (most go in Smaller changes, or
   add `rest`) and send again; repeat until none are missing. A
