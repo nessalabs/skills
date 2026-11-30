@@ -1,6 +1,6 @@
 ---
 name: change-guide
-description: "Write the review guide for a change you made: an Overview (what changed and why, with before/after sequence diagrams) and a Guide that tells the change as a short story in parts, each part grouping the hunks that belong together, with tests, docs and tidy-ups gathered in a last section. Use when you finish a change someone will review, when asked for a guide, overview or walkthrough of a diff, or when /change-guide is invoked."
+description: "Write the review guide for a change you made: an Overview (what changed and why, with before/after sequence diagrams) and a Guide that tells the change as a short story in parts, each part grouping the hunks that belong together, with tests, docs and tidy-ups gathered in a last section. In Nessa, send it with set_change_guide so the Changes view shows it. Use when you finish a change someone will review, when asked for a guide, overview or walkthrough of a diff, or when /change-guide is invoked."
 ---
 
 # Change guide
@@ -27,48 +27,168 @@ renamed imports and test fixtures, and reaches the one risky line tired.
   the pane under the pointer" helps. "Updates `layout.rs`" does not.
 - **Be exact.** Every sentence must be true of the diff. Name the function or
   value when it helps the reader find it. Do not guess at intent you cannot
-  see in the code or the task.
+  see in the code or the task: when the reason for an edit is not shown, say
+  what it does ("wraps the renders in ClockProvider") and stop there.
+- **The change is the whole branch, not your last edit.** It is every file
+  that differs from where the branch left the main line: earlier commits,
+  staged and unstaged edits, and new files git does not ignore. Explain all
+  of it, including files you did not touch in this chat.
 
 ## Overview
 
 The first screen a reviewer reads. Keep it short.
 
 1. **Title**: the change in a few words, in the user's terms.
-2. **Summary**: two or three sentences on what is different for the person
-   using it, then how it works.
+2. **Summary**: two or three short sentences (under 600 characters) on what
+   is different for the person using it, then how it works.
 3. **Points**: three to five bullets naming the main moves (a new module and
    what it owns, a rule that changed, what was removed).
 4. **Before and after**: a sequence diagram of the main flow before the change
    and one after it, with the same participants where they survive. Mark new
-   participants and removed ones. Leave it out when nothing about the flow
-   changed (a pure refactor or a docs change) and say so in one line.
-5. **Parts**: the list of Guide parts with their file counts, so the reader
-   sees the shape before diving in.
+   participants and removed ones, and draw a value coming back as a reply.
+   Draw only calls you can point to in the code. A refactor that moves a
+   decision into a new component does move a call path: draw that component
+   as a `new` participant. Skip the diagrams when no call path moved (docs,
+   tests, lint rules, build or config, a refactor that keeps every call where
+   it was, or one call swapped for another in the same place) and say why in
+   one sentence. Draw the main flow only: when one small part moves a call and
+   the rest does not, skip the diagrams and explain that call in its part.
+
+The app lists the Guide's parts under the Overview itself, so do not repeat
+them.
 
 ## Guide
 
 The change as a short story, in parts the reader scrolls through. Each part
 shows its explanation on the left and its hunks on the right.
 
-1. **Find the core parts.** Read the whole diff first. Write down each idea the
-   change carries out. Usually two to five. More than six means the change is
-   probably two changes. Say so.
+1. **Find the core parts.** Read the whole diff first. On a big change, read
+   the code that carries the behaviour in full, skim generated files and work
+   records, and claim nothing about a file you only skimmed. Write down each
+   idea the change carries out. Usually two to five, never more than six. If
+   you find more than six, the change is probably two changes: merge the
+   closest ideas to fit, and say in the summary that it could be split.
 2. **Order them for understanding.** Rules and data before the code that uses
    them, the code before its styling, removals after their replacement.
 3. **For each part write**:
-   - a title of two to four words,
+   - a short title, a few words,
    - a paragraph of two to four sentences: what this part does and why, and
      anything that needs a careful look (a changed limit, a new failure path,
      a behaviour that moves),
-   - the files and hunks that belong to it, in reading order.
+   - the files that belong to it, in reading order. A doc that states the
+     rule this part brings in belongs here, first, not in Smaller changes.
+     Point at the hunk with a line range when the file holds more than this
+     part; leave the range out to mean the whole file. A range covers the
+     changed lines of one hunk or a few close ones, not a whole function,
+     and one file can appear several times in a part with different ranges.
+     `git diff -U0 <baseCommit> -- <path>` gives each hunk's new-side range
+     in its `@@ -a,b +start,count @@` header.
 4. **Gather the rest in a last section, "Smaller changes".** Put tests, docs,
    renames, moved code, formatting and other follow-on changes here, grouped
    under short labels such as Tests, Docs and Refactors. Give it one sentence
-   saying these follow from the parts above. A test that is the only proof of
-   a core rule belongs with that rule instead.
-5. **Check coverage.** Every changed file appears in at least one part or in
-   Smaller changes. A file in two parts is fine when each part points at a
-   different hunk.
+   saying these follow from the parts above. Specs, models and work records
+   get labels of their own. A test or model that is the only proof of a core
+   rule belongs with that rule instead. Leave the section out when there is
+   nothing to put in it.
+5. **Cover every file.** Every changed file appears in at least one part or
+   group, binary files and submodules too. A file in two parts is fine when
+   each part points at different lines.
+
+## Send it to Nessa
+
+In a Nessa chat you have two tools: `read_changes` and `set_change_guide`.
+Without them (another app, or no Nessa), write the same Overview and Guide as
+Markdown in your reply and stop here.
+
+Write the guide **after your last edit**. The guide belongs to one exact state
+of the files, its `version`. Any edit after you read it makes it stale.
+
+1. **Call `read_changes`.** Only `state: "ready"` has a change. For
+   `notRepository`, `elsewhere` or `folderMissing`, tell the person there is
+   no change to guide and stop. Otherwise keep `version` and `files`. Paths
+   are relative to `root`, the repository's top folder. `files` is the list
+   to cover, new untracked files included. Read the hunks with git there:
+   `git diff <baseCommit> -- <path>`, or the file itself for an added one.
+2. **Build the guide** in the shape below, using the paths exactly as
+   `files` names them (a renamed file goes by its new `path`).
+3. **Call `set_change_guide { version, guide }`.** A `{ version }` answer
+   means the Changes view now shows your guide.
+
+```json
+{
+  "overview": {
+    "title": "Drops replace the pane under the pointer",
+    "summary": "Dropping a fifth pane used to fail. Now it replaces the pane under the pointer, and the old one moves to the tab strip.",
+    "points": ["…", "…", "…"],
+    "flow": {
+      "before": {
+        "actors": [{ "id": "U", "label": "Person" }, { "id": "L", "label": "layout.rs" }],
+        "steps": [{ "from": "U", "to": "L", "label": "drop(pane)" },
+                  { "from": "L", "to": "U", "label": "refused: four panes", "reply": true }]
+      },
+      "after": {
+        "actors": [{ "id": "U", "label": "Person" }, { "id": "L", "label": "layout.rs" },
+                   { "id": "T", "label": "TabStrip", "mark": "new" }],
+        "steps": [{ "from": "U", "to": "L", "label": "drop(pane)" },
+                  { "from": "L", "to": "T", "label": "park(replaced)" }]
+      }
+    }
+  },
+  "parts": [
+    {
+      "title": "Replace instead of refuse",
+      "body": "…",
+      "files": [{ "path": "src/layout.rs", "lines": { "start": 40, "end": 72 } },
+                { "path": "src/tab_strip.rs" }]
+    }
+  ],
+  "smaller": {
+    "summary": "These follow from the parts above.",
+    "groups": [{ "label": "Tests", "files": [{ "path": "src/layout_test.rs" }] }]
+  }
+}
+```
+
+- `flow` holds `before` and `after` together, or only `unchanged` (one
+  sentence on why there is no flow to compare). Never both.
+- A diagram has 1 to 8 actors and 1 to 14 steps. An actor `id` is a letter
+  then letters, digits or `_`, and every step names declared ids. `mark` is
+  `new` or `removed`; leave it out for a participant in both.
+- `lines` counts from 1 and includes both ends, on the new side of the file,
+  or the old side for a deleted file.
+- Leave `smaller` out when there are no smaller changes. Do not send it empty
+  or `null`.
+- Text limits: title 80 characters, summary 600, each point 200, part title
+  120, part body 4,000, group label 80. Count before you send. Plain text
+  only: the app shows no Markdown, so write names like `drop_pane` bare. At
+  most 16 groups, and 256 KiB for the whole guide.
+
+## When it is refused
+
+The refusal names what is wrong. Fix that and send again.
+
+- **`guide_stale`**: the files changed since your read. Call `read_changes`
+  again. If the file list is the same, check your line ranges still point at
+  the right hunks and send with the new `version`. If files came or went,
+  update the parts first, reading any file that is new or changed. Read and
+  resend once. If that send is stale too, something is still editing the
+  files: tell the person and stop.
+- **`guide_incomplete`**: some files are in no part or group. The message
+  names up to 20. Put each where it belongs (most go in Smaller changes) and
+  send again; repeat until none are missing.
+- **`guide_unknown_path`**: a path is not in the listing. Use the path exactly
+  as `files` names it.
+- **`guide_bad_range`**: a line range runs past the end of its file. Fix it,
+  or drop `lines` to mean the whole file.
+- **`guide_parts_out_of_range`**: merge parts until there are six or fewer.
+- **`guide_bad_sequence`**: a step names an actor the diagram does not list.
+- **`guide_too_large`** or **`invalid_request`**: a text is over its limit, a
+  list is empty or too long, or a field has the wrong shape. Shorten and send
+  again.
+
+When the listing says `truncated: true`, the change is bigger than Nessa
+lists. Cover the listed files and say in the summary that the change is too
+big to show whole.
 
 ## What to avoid
 
