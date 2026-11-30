@@ -1,10 +1,6 @@
 {
   "name": "nessalabs-skills",
-<<<<<<< HEAD
   "version": "0.18.0",
-=======
-  "version": "0.17.0",
->>>>>>> origin/claude/project-thread-nt7r7s
   "description": "Engineering skills distilled from the source, history, and review discussions of long-lived high-performance open source projects: how to design a system, how to write a change, and how to find and prove things.",
   "author": {
     "name": "Nessa Labs",

@@ -1,10 +1,6 @@
 {
   "name": "nessalabs-skills",
-<<<<<<< HEAD
   "version": "0.18.0",
-=======
-  "version": "0.17.0",
->>>>>>> origin/claude/project-thread-nt7r7s
   "private": true,
   "description": "Engineering skills distilled from long-lived, high-performance open source codebases",
   "repository": {
