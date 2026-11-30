@@ -83,7 +83,8 @@ shows its explanation on the left and its hunks on the right.
      and one file can appear several times in a part with different ranges.
      Take ranges from `git diff -U0`, which shows changed lines with no
      context around them. A hunk that only deletes lines has nothing on the
-     new side: point at the line just before it, or leave `lines` out.
+     new side: point at the line just before it (just after it at the top of
+     the file), or leave `lines` out.
 4. **Gather the rest in a last section, "Smaller changes".** Put tests, docs,
    renames, moved code, formatting and other follow-on changes here, grouped
    under short labels such as Tests, Docs and Refactors. Give it one sentence
@@ -110,9 +111,10 @@ of the files, its `version`. Any edit after you read it makes it stale.
    tell the person why and stop: `notRepository` (the folder is not in a git
    repository), `elsewhere` (it is on another machine) or `folderMissing` (it
    no longer exists). If the call itself is refused (git is missing or
-   failed), pass its message on and write the guide as Markdown instead. Otherwise keep `version`, `files` and
-   `repository.baseCommit`. Paths are relative to `root`, the repository's
-   top folder. `files` is the list to cover, new untracked files included.
+   failed), pass its message on and write the guide as Markdown instead.
+   Otherwise keep `version`, `files` and `repository.baseCommit`. Paths are
+   relative to `root`, the repository's top folder. `files` is the list to
+   cover, new untracked files included.
    Read the hunks with git there: `git diff -U0 <baseCommit> -- <path>`, or
    the file itself for an added one. When `baseCommit` is null the change is
    compared with nothing: every file is new, so read each one whole.
@@ -190,13 +192,14 @@ The refusal names what is wrong. Fix that and send again.
   follows the rule above.
 - **`guide_unknown_path`**: a path is not in the listing. Use the path exactly
   as `files` names it.
-- **`guide_bad_range`**: a line range is outside its file: past the end,
-  `end` before `start`, or on a deleted file's new side instead of its old
-  one. Fix it, or drop `lines` to mean the whole file.
+- **`guide_bad_range`**: a line range is outside its file: past the end
+  (for a deleted file, the end of the file as it was) or `end` before
+  `start`. Fix it, or drop `lines` to mean the whole file.
 - **`guide_parts_out_of_range`**: merge parts until there are six or fewer.
 - **`guide_bad_sequence`**: a step names an actor the diagram does not list.
-- **`invalid_request`**: a field breaks the shape: a text over its limit, an
-  empty or too-long list, or `unchanged` sent next to `before` and `after`.
+- **`invalid_request`**: a field breaks the shape: a text over its limit, a
+  list with too few or too many items, or a `flow` that is not exactly
+  `before` with `after`, or `unchanged` alone.
   Fix the field the message names.
 - **`guide_too_large`**: the whole guide is over 256 KiB. Shorten the bodies
   and drop line ranges that point at whole files.
