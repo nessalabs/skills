@@ -119,8 +119,9 @@ of the files, its `version`. Any edit after you read it makes it stale.
    `page: { version, offset: next }` and add its `files` to the ones you
    have, until you have every row: a file you have not seen could be the
    risky one. A `moved` answer means the gateway no longer keeps the listing
-   you were paging (other reads of the folder pushed it out, or the gateway
-   restarted): drop the rows you gathered and start again without `page`.
+   you were paging (newer listings pushed it out, it sat unread for ten
+   minutes, or the gateway restarted): drop the rows you gathered and
+   start again without `page`.
    If that happens twice more, tell the person the change could not be read
    and stop. A `ready` answer with no files means there is no change: tell
    the person and stop.
@@ -188,7 +189,8 @@ of the files, its `version`. Any edit after you read it makes it stale.
   then letters, digits or `_`, and every step names declared ids. `mark` is
   `new` or `removed`; leave it out for a participant in both.
 - `lines` counts from 1 and includes both ends, on the new side of the file,
-  or the old side for a deleted file.
+  or the old side for a deleted file. A file whose side is over 512 KiB
+  (524,288 bytes) takes no `lines`: the app cannot show it.
 - Leave `smaller` out when there are no smaller changes. Do not send it empty
   or `null`.
 - Count before you send. Longest texts, in characters: overview title 80,
@@ -236,8 +238,9 @@ guide as Markdown instead.
 - **`guide_unknown_path`**: a path is not in the listing. Use the path exactly
   as `files` names it.
 - **`guide_bad_range`**: a line range is outside its file: past the end
-  (for a deleted file, the end of the file as it was) or `end` before
-  `start`. Fix it, or drop `lines` to mean the whole file.
+  (for a deleted file, the end of the file as it was), `end` before
+  `start`, or in a file over 512 KiB. Fix it, or drop `lines` to mean the
+  whole file.
 - **`guide_parts_out_of_range`**: keep between one and six parts: merge
   parts down to six, or lift the main idea out of Smaller changes into
   part 1.
