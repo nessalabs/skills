@@ -46,7 +46,7 @@ The first screen a reviewer reads. Keep it short.
 4. **Before and after**: a sequence diagram of the main flow before the change
    and one after it, with the same participants where they survive. Mark new
    participants and removed ones, and draw a value coming back as a reply.
-   Draw only calls you can point to in the code. A refactor that moves a
+   A refactor that moves a
    decision into a new component does move a call path: draw that component
    as a `new` participant. Skip the diagrams when no call path moved (docs,
    tests, lint rules, build or config, a refactor that keeps every call where
@@ -81,18 +81,21 @@ shows its explanation on the left and its hunks on the right.
      part; leave the range out to mean the whole file. A range covers the
      changed lines of one hunk or a few close ones, not a whole function,
      and one file can appear several times in a part with different ranges.
-     `git diff -U0 <baseCommit> -- <path>` gives each hunk's new-side range
-     in its `@@ -a,b +start,count @@` header.
+     The hunk header `@@ -a,b +start,count @@` from `git diff -U0` gives
+     `start` and `end = start + count - 1`. A hunk that only deletes has
+     count 0: point at the line after it, or leave `lines` out.
 4. **Gather the rest in a last section, "Smaller changes".** Put tests, docs,
    renames, moved code, formatting and other follow-on changes here, grouped
    under short labels such as Tests, Docs and Refactors. Give it one sentence
-   saying these follow from the parts above. Specs, models and work records
-   get labels of their own. A test or model that is the only proof of a core
-   rule belongs with that rule instead. Leave the section out when there is
+   saying these follow from the parts above. Design files (a written spec, a
+   model-checked state machine, notes kept while working) get labels of their
+   own. A test or checked spec that is the only proof of a core rule belongs
+   with that rule instead. Leave the section out when there is
    nothing to put in it.
 5. **Cover every file.** Every changed file appears in at least one part or
-   group, binary files and submodules too. A file in two parts is fine when
-   each part points at different lines.
+   group, binary files and submodules too (with no `lines`, since they have
+   none). A file in two parts is fine when each part points at different
+   lines.
 
 ## Send it to Nessa
 
@@ -105,10 +108,12 @@ of the files, its `version`. Any edit after you read it makes it stale.
 
 1. **Call `read_changes`.** Only `state: "ready"` has a change. For
    `notRepository`, `elsewhere` or `folderMissing`, tell the person there is
-   no change to guide and stop. Otherwise keep `version` and `files`. Paths
-   are relative to `root`, the repository's top folder. `files` is the list
-   to cover, new untracked files included. Read the hunks with git there:
-   `git diff <baseCommit> -- <path>`, or the file itself for an added one.
+   no change to guide and stop. Otherwise keep `version`, `files` and
+   `repository.baseCommit`. Paths are relative to `root`, the repository's
+   top folder. `files` is the list to cover, new untracked files included.
+   Read the hunks with git there: `git diff <baseCommit> -- <path>`, or the
+   file itself for an added one. When `baseCommit` is null the change is
+   compared with nothing: every file is new, so read each one whole.
 2. **Build the guide** in the shape below, using the paths exactly as
    `files` names them (a renamed file goes by its new `path`).
 3. **Call `set_change_guide { version, guide }`.** A `{ version }` answer
@@ -158,10 +163,13 @@ of the files, its `version`. Any edit after you read it makes it stale.
   or the old side for a deleted file.
 - Leave `smaller` out when there are no smaller changes. Do not send it empty
   or `null`.
-- Text limits: title 80 characters, summary 600, each point 200, part title
-  120, part body 4,000, group label 80. Count before you send. Plain text
-  only: the app shows no Markdown, so write names like `drop_pane` bare. At
-  most 16 groups, and 256 KiB for the whole guide.
+- Count before you send. Longest texts, in characters: overview title 80,
+  summary 600, each point 200, part title 120, part body 4,000, smaller
+  summary 600, group label 80, actor label 64, step label 120, actor id 32.
+  `unchanged` is 600 bytes, so text outside ASCII counts for more. At most 16
+  groups, and 256 KiB for the whole guide as JSON.
+- Plain text only: the app shows no Markdown, so write names like
+  `drop_pane` bare.
 
 ## When it is refused
 
@@ -175,16 +183,20 @@ The refusal names what is wrong. Fix that and send again.
   files: tell the person and stop.
 - **`guide_incomplete`**: some files are in no part or group. The message
   names up to 20. Put each where it belongs (most go in Smaller changes) and
-  send again; repeat until none are missing.
+  send again; repeat until none are missing. A `guide_stale` on the way
+  follows the rule above.
 - **`guide_unknown_path`**: a path is not in the listing. Use the path exactly
   as `files` names it.
-- **`guide_bad_range`**: a line range runs past the end of its file. Fix it,
-  or drop `lines` to mean the whole file.
+- **`guide_bad_range`**: a line range is outside its file: past the end,
+  `end` before `start`, or on a deleted file's new side instead of its old
+  one. Fix it, or drop `lines` to mean the whole file.
 - **`guide_parts_out_of_range`**: merge parts until there are six or fewer.
 - **`guide_bad_sequence`**: a step names an actor the diagram does not list.
-- **`guide_too_large`** or **`invalid_request`**: a text is over its limit, a
-  list is empty or too long, or a field has the wrong shape. Shorten and send
-  again.
+- **`invalid_request`**: a field breaks the shape: a text over its limit, an
+  empty or too-long list, or `unchanged` sent next to `before` and `after`.
+  Fix the field the message names.
+- **`guide_too_large`**: the whole guide is over 256 KiB. Shorten the bodies
+  and drop line ranges that point at whole files.
 
 When the listing says `truncated: true`, the change is bigger than Nessa
 lists. Cover the listed files and say in the summary that the change is too
