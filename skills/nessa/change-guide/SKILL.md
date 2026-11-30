@@ -212,13 +212,14 @@ folder gone) is not about the guide: pass its message on and write the
 guide as Markdown instead.
 
 - **`guide_stale`**: the files or the base changed since your read. Call
-  `read_changes` again and run `git diff -U0` again against the new
-  answer's `repository.baseCommit`. A file whose hunks
-  differ from what you read, or that came or went, has new content: fix
-  every sentence, diagram and line range that touches it.
-  Then send with the new `version`. Read and resend once. If that send is
-  stale too, something is still editing the files: tell the person and
-  stop.
+  `read_changes` again, then read every file again the way step 2 did: `git
+  diff` against the new answer's `repository.baseCommit`, and the file
+  itself for each one you read whole (git diff shows nothing for a new,
+  untracked file). A file whose hunks or text differ from what you read, or
+  that came or went, has new content: fix every sentence, diagram and line
+  range that touches it. Then send with the new `version`. Read and resend
+  once. If that send is stale too, something is still editing the files:
+  tell the person and stop.
 - **`guide_incomplete`**: some files are in no part or group. The message
   names up to 20. Put each where it belongs (most go in Smaller changes, or
   add `rest`) and send again; repeat until none are missing. A
