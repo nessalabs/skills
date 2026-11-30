@@ -118,10 +118,12 @@ of the files, its `version`. Any edit after you read it makes it stale.
    has `next`, call `read_changes` again with
    `page: { version, offset: next }` and add its `files` to the ones you
    have, until you have every row: a file you have not seen could be the
-   risky one. A `moved` answer
-   means the listing you were paging was replaced: drop the rows you
-   gathered and start again without `page`. If it happens again, the files
-   are still being edited: tell the person and stop.
+   risky one. A `moved` answer means the gateway no longer keeps the listing
+   you were paging (other reads of the folder pushed it out, or the gateway
+   restarted): drop the rows you gathered and start again without `page`.
+   If that happens twice more, tell the person the change could not be read
+   and stop. A `ready` answer with no files means there is no change: tell
+   the person and stop.
 2. **Read the change.** Keep `version`, `files` and
    `repository.baseCommit`. Paths are relative to `root`, the repository's
    top folder. `files` is the list to cover, new untracked files included.
