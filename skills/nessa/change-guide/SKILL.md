@@ -127,7 +127,8 @@ of the files, its `version`. Any edit after you read it makes it stale.
    ```
 
    Every `git diff` in this skill means that command. Read the file itself
-   for an added one. For a row with `oldPath`, add `-M` and end with
+   for an added row, and for a row git shows as all deleted while the file
+   is still on disk (it was dropped from the index but kept). For a row with `oldPath`, add `-M` and end with
    `-- <oldPath> <path>`, so git pairs the move instead of showing the file
    as all new. When `baseCommit` is null
    the change is compared with nothing: every file is new, so read each one
@@ -205,7 +206,10 @@ of the files, its `version`. Any edit after you read it makes it stale.
 
 ## When it is refused
 
-The refusal names what is wrong. Fix that and send again.
+A `guide_*` or `invalid_request` refusal names what is wrong in the guide:
+fix that and send again. Any other refusal (git missing or failed, the
+folder gone) is not about the guide: pass its message on and write the
+guide as Markdown instead.
 
 - **`guide_stale`**: the files or the base changed since your read. Call
   `read_changes` again and run `git diff -U0` again against the new
