@@ -107,19 +107,13 @@ Markdown in your reply and stop here.
 Write the guide **after your last edit**. The guide belongs to one exact state
 of the files, its `version`. Any edit after you read it makes it stale.
 
-1. **Call `read_changes`.** `ready` has a change, and `moved` is handled
-   below. Otherwise tell the person why and stop: `notRepository` (the
-   folder is not in a git repository), `elsewhere` (it is on another
-   machine) or `folderMissing` (it no longer exists). If the call itself is
-   refused (git is missing or failed), pass its message on and write the
-   guide as Markdown instead.
-   The answer is one page of the files. While it has `next`, call
-   `read_changes` again with `page: { version, offset: next }` and add its
-   `files` to the ones you have. A `moved` answer means the listing you were
-   paging was replaced: drop the files you gathered and start again without
-   `page`. If it happens again, the files are still being edited: tell the
-   person and stop.
-2. **Read the change.** Keep `version`, every page's `files` and
+1. **Call `read_changes`.** It answers the whole listing at once. Only
+   `ready` has a change. Otherwise tell the person why and stop:
+   `notRepository` (the folder is not in a git repository), `elsewhere` (it
+   is on another machine) or `folderMissing` (it no longer exists). If the
+   call itself is refused (git is missing or failed), pass its message on
+   and write the guide as Markdown instead.
+2. **Read the change.** Keep `version`, `files` and
    `repository.baseCommit`. Paths are relative to `root`, the repository's
    top folder. `files` is the list to cover, new untracked files included.
    Read the hunks with git there: `git diff -U0 <baseCommit> -- <path>`, or
@@ -189,9 +183,9 @@ of the files, its `version`. Any edit after you read it makes it stale.
   `rest` take the ones nobody needs to read one by one: lockfiles,
   generated code, snapshots, bulk renames. On a change with hundreds of
   files it is what keeps the guide small enough. Never let `rest` take a
-  risky file. Its `label` is short, like a group label. `rest` lives inside
-  `smaller`, which still needs its `summary` and at least one named group:
-  name the file most worth a look there.
+  risky file. Its `label` is at most 80 characters. `rest` lives inside
+  `smaller` next to its `summary`; with `rest`, `groups` may be empty
+  (`"groups": []`), without it `groups` needs at least one.
 - Plain text only: the app shows no Markdown, so write names like
   `drop_pane` bare.
 
@@ -199,10 +193,10 @@ of the files, its `version`. Any edit after you read it makes it stale.
 
 The refusal names what is wrong. Fix that and send again.
 
-- **`guide_stale`**: the files changed since your read. Read every page of
-  `read_changes` again and compare the two `files` lists. A file whose
-  `newBlob` changed, or that came or went, has new content: read its hunks
-  again and fix every sentence, diagram and line range that touches it.
+- **`guide_stale`**: the files changed since your read. Call `read_changes`
+  again and run `git diff -U0 <baseCommit>` again. A file whose hunks
+  differ from what you read, or that came or went, has new content: fix
+  every sentence, diagram and line range that touches it.
   Then send with the new `version`. Read and resend once. If that send is
   stale too, something is still editing the files: tell the person and
   stop.
@@ -223,8 +217,8 @@ The refusal names what is wrong. Fix that and send again.
   Fix the field the message names.
 - **`guide_too_large`**: the guide would not fit in one 61,440-byte answer.
   Remove the files nobody needs to read one by one from the groups and add
-  `rest` if it is not there, keeping at least one group. Then drop ranges in
-  Smaller changes and shorten the bodies.
+  `rest` if it is not there. Then drop ranges in Smaller changes and
+  shorten the bodies.
 
 When the listing says `truncated: true`, the change is bigger than Nessa
 lists. Cover the listed files and say in the summary that the change is too
