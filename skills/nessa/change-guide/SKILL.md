@@ -65,9 +65,11 @@ shows its explanation on the left and its hunks on the right.
 1. **Find the core parts.** Read the whole diff first. On a big change, read
    the code that carries the behaviour in full, skim generated files and work
    records, and claim nothing about a file you only skimmed. Write down each
-   idea the change carries out. Usually two to five, never more than six. If
-   you find more than six, the change is probably two changes: merge the
-   closest ideas to fit, and say in the summary that it could be split.
+   idea the change carries out. Usually two to five, never more than six,
+   and never none: a change that is only docs, tests or config still has its
+   main idea as part 1, and every part names at least one file. If you find
+   more than six, the change is probably two changes: merge the closest
+   ideas to fit, and say in the summary that it could be split.
 2. **Order them for understanding.** Rules and data before the code that uses
    them, the code before its styling, removals after their replacement.
 3. **For each part write**:
@@ -117,8 +119,11 @@ of the files, its `version`. Any edit after you read it makes it stale.
    `repository.baseCommit`. Paths are relative to `root`, the repository's
    top folder. `files` is the list to cover, new untracked files included.
    Read the hunks with git there: `git diff -U0 <baseCommit> -- <path>`, or
-   the file itself for an added one. When `baseCommit` is null the change is
-   compared with nothing: every file is new, so read each one whole.
+   the file itself for an added one. For a row with `oldPath`, name both
+   (`git diff -U0 -M <baseCommit> -- <oldPath> <path>`) so git pairs the
+   move instead of showing the file as all new. When `baseCommit` is null
+   the change is compared with nothing: every file is new, so read each one
+   whole.
 3. **Build the guide** in the shape below, using the paths exactly as
    `files` names them (a renamed file goes by its new `path`).
 4. **Call `set_change_guide { version, guide }`.** A `{ version }` answer
@@ -171,8 +176,8 @@ of the files, its `version`. Any edit after you read it makes it stale.
 - Count before you send. Longest texts, in characters: overview title 80,
   summary 600, each point 200, part title 120, part body 4,000, smaller
   summary 600, group label 80, actor label 64, step label 120, actor id 32.
-  Actor labels, step labels and `unchanged` count bytes, not characters, so
-  a character like `→` uses three of them. At most 16 groups.
+  `unchanged` 600 bytes. Actor labels, step labels and `unchanged` count
+  bytes, not characters, so a character like `→` uses three of them. At most 16 groups.
 - **Keep the guide under about 56 KiB of JSON.** The app reads it back in one
   answer of at most 61,440 bytes, which also carries the repository folder
   and the version. Every named file costs its path plus about 15 bytes, and
@@ -193,8 +198,9 @@ of the files, its `version`. Any edit after you read it makes it stale.
 
 The refusal names what is wrong. Fix that and send again.
 
-- **`guide_stale`**: the files changed since your read. Call `read_changes`
-  again and run `git diff -U0 <baseCommit>` again. A file whose hunks
+- **`guide_stale`**: the files or the base changed since your read. Call
+  `read_changes` again and run `git diff -U0` again against the new
+  answer's `repository.baseCommit`. A file whose hunks
   differ from what you read, or that came or went, has new content: fix
   every sentence, diagram and line range that touches it.
   Then send with the new `version`. Read and resend once. If that send is
@@ -209,7 +215,9 @@ The refusal names what is wrong. Fix that and send again.
 - **`guide_bad_range`**: a line range is outside its file: past the end
   (for a deleted file, the end of the file as it was) or `end` before
   `start`. Fix it, or drop `lines` to mean the whole file.
-- **`guide_parts_out_of_range`**: merge parts until there are six or fewer.
+- **`guide_parts_out_of_range`**: keep between one and six parts: merge
+  parts down to six, or lift the main idea out of Smaller changes into
+  part 1.
 - **`guide_bad_sequence`**: a step names an actor the diagram does not list.
 - **`invalid_request`**: a field breaks the shape: a text over its limit, a
   list with too few or too many items, or a `flow` that is not exactly
