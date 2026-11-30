@@ -37,6 +37,7 @@ skills: a procedure someone follows, the way to think first, then the steps.
 - **[change-guide](./change-guide/SKILL.md)**: write the review guide for a
   change: an Overview (what changed, before and after sequence diagrams) and a
   Guide that tells the change in a few parts, each grouping the hunks that
-  belong together, with tests, docs and tidy-ups gathered last. Reach for it
-  when finishing a change someone will review, or when `/change-guide` is
-  invoked.
+  belong together, with tests, docs and tidy-ups gathered last. In a Nessa
+  chat the agent reads the change with `read_changes` and sends the guide
+  with `set_change_guide`, so the Changes view shows it. Reach for it when
+  finishing a change someone will review, or when `/change-guide` is invoked.
