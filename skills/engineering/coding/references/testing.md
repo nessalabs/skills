@@ -102,8 +102,9 @@ lock (including tests that only read), or run them in a separate process. One
 lock per variable is not enough, because the whole environment is one shared
 thing. The shared thing can also hide inside a library, such as a logging
 registry's global cache: every test that touches it takes the lock. Check how
-your runner isolates tests; separate processes stop sharing memory, not files
-or the environment.
+your runner isolates tests: separate processes stop sharing memory and each
+other's environment changes, but still share files and other outside
+resources.
 
 **Control the transition, not elapsed time.** For a race, inject a gate at the
 boundary where the overlap can happen, force the overlap, and assert the exact
