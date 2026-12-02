@@ -147,8 +147,11 @@ happened. File unrelated bugs found while testing separately.
 
 Locate bottlenecks before optimising:
 
-1. **Reproduce and profile first**, and name what you found
-   ([`method`](../method/SKILL.md)).
+1. **Reproduce the symptom with the instrument that can see its cause**, and
+   name what you found ([`method`](../method/SKILL.md)): a profiler for CPU or
+   allocation, a trace of waits for I/O or startup latency, a progress check
+   for a stalled event loop. If the real consumer cannot run, use a pinned
+   benchmark shaped like it and say what it does not measure.
 2. **Investigate in order:** repeated work (accidental quadratics, copying in a
    growing loop, per-item recomputation), synchronisation and wake-up overhead,
    queueing and retention, then data movement and allocation.

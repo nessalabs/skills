@@ -117,8 +117,11 @@ runs must be unable to reach the experimental path, directly or through any
 existing constructor, conversion, or wrapper, and a dedicated CI job
 must build and test it enabled, from the change that introduces the gate. That
 is what makes developing a large feature on the main branch cheaper than a
-long-lived branch. Give the gate a stabilisation or removal criterion when you
-add it.
+long-lived branch. A gate does not show the feature's user-facing rules make
+sense, such as which files an index covers and when it refreshes; settle those
+before core interfaces depend on it. Give the gate a stabilisation or removal
+criterion when you add it, listing the flags, docs, dependencies, tests and CI
+jobs that go with it.
 
 **A helper process needs its own capability declaration.** Pass a selected
 API/ABI level at spawn and check support before the first dependent call in

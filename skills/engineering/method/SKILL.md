@@ -70,7 +70,10 @@ request, a configured CI job, a passed job, a bisection showing that toggling
 one call changes the symptom, and your own reproduction are distinct things.
 Bisection shows correlation, not root cause; an approval proves someone
 approved; a closed proposal does not prove its design was rejected. State which
-kind you have, and do not upgrade one into another.
+kind you have, and do not upgrade one into another. A CI job has layers too: a
+package installs, a container starts, the target binary runs, the tests pass.
+Fixing the earliest failing layer only reveals the next one, so report each
+layer as passed, failed or not run.
 
 **Test the promise where it is made.** One part working does not prove the
 whole promise holds. A bounded queue means little if it drains into an

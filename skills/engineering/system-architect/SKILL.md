@@ -44,7 +44,7 @@ For every fact your change touches, ask:
 5. **Where is the promise made?** Test the guarantee where consumers rely on it.
 6. **Fact or proxy?** Ask the authority directly rather than inferring from a handle, flush, or env var.
 
-Examples (full 31-row index in [core-rule-examples](references/core-rule-examples.md#core-rule-1-every-fact-has-one-authority)):
+Examples (full 34-row index in [core-rule-examples](references/core-rule-examples.md#core-rule-1-every-fact-has-one-authority)):
 
 | What went wrong | Who should be in charge | Rule |
 | --- | --- | --- |
@@ -66,7 +66,7 @@ For every check or stored fact you rely on, ask:
 5. **Still justified?** Re-verify locks, caches, and shortcuts whenever sharing changes.
 
 If any answer is no, check again at use or take the slower safe path. Examples
-(full 18-row index in [core-rule-examples](references/core-rule-examples.md#core-rule-2-a-check-only-holds-for-what-it-looked-at)):
+(full 21-row index in [core-rule-examples](references/core-rule-examples.md#core-rule-2-a-check-only-holds-for-what-it-looked-at)):
 
 | What went wrong | What the check should have covered | Rule |
 | --- | --- | --- |

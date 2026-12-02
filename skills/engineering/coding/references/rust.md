@@ -60,10 +60,12 @@ collection. Return concrete types so callers keep their options. Generality in
 the parameter position costs nothing; in the return position it leaks your
 implementation.
 
-**Let the caller allocate.** A function that writes into `&mut String` or
-`&mut Vec<T>` lets a caller reuse a buffer across a loop; one that returns a
-fresh value forces an allocation and hides it. Provide the writing form and
-build the allocating form on top, never the reverse.
+**Let the caller allocate when the caller reuses.** A function that writes
+into `&mut String` or `&mut Vec<T>` lets a caller reuse a buffer across a loop;
+one that returns a fresh value forces an allocation and hides it. When callers
+write repeatedly, provide the writing form and build the allocating form on
+top, never the reverse. A one-shot builder that returns a collection sized up
+front is fine on its own; add the buffer form when a caller needs it.
 
 **Pass context first.** A handle, a config, a clock threaded through a call
 chain goes in the first position. It reads as "in this context, do this", and
@@ -71,10 +73,13 @@ adding or removing context does not churn the interesting arguments.
 
 **Push conditionals up, loops down.** A function that sometimes does nothing
 based on state it reads itself cannot be reasoned about locally; hoist the
-condition. A function called in a loop should usually take the batch. The
-exception is a check another thread can invalidate: that stays with the state
-owner, as one operation that decides and acts under the same lock and returns
-what happened.
+condition. A function called in a loop should usually take the batch. A
+per-item skip that reads the item's own attributes stays in the loop. When an
+iterator chain becomes a loop, keep which index each output uses: with a skip,
+the item's original position and the output length differ. The exception is a
+check another thread can invalidate: that stays with the state owner, as one
+operation that decides and acts under the same lock and returns what
+happened.
 
 **Minimise what is `pub`.** Everything public is a promise. Prefer
 `pub(crate)`; make a thing public when something outside needs it, not because
@@ -91,7 +96,10 @@ and a trait default with the same name can take different receivers. Check
 concrete, aliased and trait-object calls, especially cleanup; an intentional
 no-op default needs no override when it promises no effect. Prefer a combined
 trait operation over splitting it when that preserves downstream specialization
-and the same error semantics.
+and the same error semantics. A wrapper or adapter forwards the optional
+methods it can, such as vectored writes, instead of letting the trait default
+fall back to the one-at-a-time path. Test it with an inner value whose simple
+method fails, so the test cannot pass through the fallback.
 
 ## Types and invariants
 
@@ -107,7 +115,15 @@ promise. Otherwise expose just the safe operations, and put raw access behind
 **Do not invent a postcondition the producer never promised.** A range handed
 into a matcher or decoder is not a bound on what comes back; with look-around
 or multiline modes a match can legally end past the slice. Handle the wider
-case, or get the bound stated and tested on the producer's side.
+case, or get the bound stated and tested on the producer's side. Likewise a
+list of accepted names may hold several aliases for one value: do not treat
+its length or positions as the number or index of distinct values.
+
+**Compare path components, not byte suffixes.** A fast path over `OsStr` bytes
+must isolate the last component before treating `.` or `..` as special; a
+name like `foo.` is still a real name. Check repeated separators, an embedded
+`./`, and non-UTF-8 bytes against what `Path::components` says, and fall back
+to component parsing when the byte shortcut cannot decide.
 
 **Newtype anything with a unit or a meaning.** `SessionId(String)`,
 `Millis(u64)`. The compiler cannot tell you that you passed a width where a
@@ -165,9 +181,12 @@ growth cannot move it. Add stable chunks or move pointers to stable pointees,
 keeping the owner needed to return each allocation to the right chunk. Ordinary
 reallocation is fine when no live value requires address stability.
 
-**Reserve exactly what you write.** A capacity hint that does not match the
-write either wastes memory or triggers the reallocation it was meant to
-prevent.
+**Reserve what you will actually write.** A capacity hint that does not match
+the write either wastes memory or triggers the reallocation it was meant to
+prevent. A configured maximum is not demand: a batch that may never receive
+an item reserves on its first item, not at construction, unless the API
+promises the reservation up front. Test the empty path
+with a huge accepted maximum, and the first-item path.
 
 **Keep spare capacity while reuse is likely.** Clear and refill a fully consumed
 buffer to reuse storage; preserve any unsent suffix. Reclaim a consumed prefix
@@ -339,7 +358,10 @@ overflow deep in a constructor produce something incomprehensible. If the input
 is valid but your internal type cannot hold the result, map it to a state the
 contract allows: a timeout too large for the clock means "wait forever", not a
 panic. Your integer range must not quietly decide what the API accepts.
-Check the arithmetic that builds a bound before comparing against it. If a
+Check the arithmetic that builds a bound before comparing against it, and the
+step that prepares a checked call: negating the signed minimum overflows
+before any checked add runs. Pick helpers that exist on your oldest supported
+Rust. If a
 combined step cannot fit, preserve the API's meaning with equivalent stages or
 a typed refusal; clamping is correct only when the contract says so. A wide
 total need not fit one platform-sized call: check narrowing and cap each call
@@ -371,9 +393,12 @@ or invalid return value.
 
 **If a type stops cleaning up after itself, someone else has to.** When you
 take out of an inner type the thing it needed to clean up, the nearest outer
-type that has it must do the cleanup in its `Drop`. Any lower method that could
-skip that cleanup becomes private, or `unsafe` with a comment saying what the
-caller must do.
+type that has it must do the cleanup in its `Drop`, and on every other path
+that frees or replaces the inner value, such as a reset. Any lower method that
+could skip that cleanup becomes private, or `unsafe` with a comment saying
+what the caller must do. If another thread, such as a timer driver, can still
+reach the inner value, keep the cleanup with the value itself, so no path can
+free it before unregistering.
 
 **`Drop` cannot break a cycle that prevents `Drop`.** Draw strong ownership
 edges in pure Rust as well as foreign runtimes. Break a cycle with non-owning
@@ -491,6 +516,12 @@ The rules are in [testing](testing.md). What Rust adds:
   A new hard error on accepted input is a compatibility decision, including
   builds that deny warnings. Scope warning suppression to generated uses that
   need it, and check user helper code still gets its own warnings.
+  Moving spans or marking generated impls changes what lints and coverage
+  tools treat as user code, even when the runtime behaviour is unchanged; run
+  those tools on a user crate when you do. A branch removed by `#[cfg]` must
+  leave nothing behind: no storage, index, or share of a random pick. When
+  upgrading the syntax-tree crate a macro uses, check each renamed or reshaped
+  node you match on and the oldest-Rust CI job that builds it.
 - **Key a mode on what the compiler sees.** A mode that can be switched on
   several ways (a feature, a `--cfg` flag, an environment variable a hosted
   builder sets) is keyed to the condition the compiler actually sees, and built
