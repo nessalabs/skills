@@ -17,7 +17,7 @@ and the language references point here rather than restating them.
 | Contract between modules | Consumer-owned test on the event or DTO shape |
 | Architectural absence | Structure test over the module graph |
 | Subtle documented semantic | Tests asserting exactly what the documentation claims |
-| Type-level invariant | A compile-fail test with a snapshot of the error |
+| Type-level invariant or compiler diagnostic | Errors: a compile-fail test with a snapshot of the error. Warnings: a warning assertion on otherwise valid input, plus a check that it still builds; a harness that needs a forced error to record warnings proves nothing about acceptance |
 | Quantified performance claim | A benchmark with the stated workload and baseline, kept in CI when it is stable enough to catch regressions |
 | Refactor with unchanged behavior | Contract equivalence; no invented red-before behavior claim |
 | Mechanism-only cost reduction | Direct evidence of the removed cost (allocation count, syscalls, a profile), plus the contract tests; no end-to-end magnitude claimed |
@@ -100,7 +100,11 @@ environment variables, which the whole process shares. Then tests running at
 the same time can trip over each other. Make them take turns on one shared
 lock (including tests that only read), or run them in a separate process. One
 lock per variable is not enough, because the whole environment is one shared
-thing.
+thing. The shared thing can also hide inside a library, such as a logging
+registry's global cache: every test that touches it takes the lock. Check how
+your runner isolates tests: separate processes stop sharing memory and each
+other's environment changes, but still share files and other outside
+resources.
 
 **Control the transition, not elapsed time.** For a race, inject a gate at the
 boundary where the overlap can happen, force the overlap, and assert the exact

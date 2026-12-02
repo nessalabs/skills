@@ -67,7 +67,10 @@ This file holds the full operational checklist behind
   snapshot or live state. Pass snapshots explicitly. For live process-wide
   changes, give one owner control over mutation and dependent native-cache
   refreshes; a lock protects only the participants that acquire it. When several
-  places need the same setting, compute it in one function. When work is
+  places need the same setting, compute it in one function. When explicit
+  config, environment overrides and inferred values disagree, state which wins
+  for each field; when merging a nested map, change only the keys this source
+  owns. When work is
   prepared on one machine and runs on another (cross-builds, remote jobs, saved
   config), state whose rules each value follows and check it against those
   rules.
@@ -134,7 +137,9 @@ This file holds the full operational checklist behind
   hold a pointer or token into your state, cleanup does not mean you can free
   it; a failed unregister is not proof the reference is gone. Keep the state
   alive until revocation or another documented guarantee proves no outside user
-  remains.
+  remains. If a later external command reads a temporary file, hand its guard
+  to the step that waits for that command; returning only the path deletes the
+  file too early.
 - **Release transient state at its lifecycle boundary.** A long-lived owner
   should drop heavy phase-specific state when the phase ends, with a clear way
   to re-acquire it if a later legal event needs it. Before freeing anything

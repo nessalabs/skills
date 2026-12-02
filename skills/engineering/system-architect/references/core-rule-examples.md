@@ -47,6 +47,9 @@ See [Core rule 1](../SKILL.md#core-rule-1-every-fact-has-one-authority).
 | A stored record is copied and its mutation vanishes | The original value, borrowed or explicitly replaced | [Rust temporary copies](../../coding/references/rust.md#types-and-invariants) |
 | A helper uses a different API level from its parent | Each process at startup, using the scoped selection | [Helper capability declarations](patterns.md#feature-and-capability-gating) |
 | A directory exists while another process is still building it | The publisher that controls completion | [Artifact publication](patterns.md#derived-state-and-accelerators) |
+| A platform fallback runs the work inline and skips the "is a runtime running?" check the normal path makes | The public entry point, before it picks a platform path | [Put a rule where every path has to pass](../../coding/SKILL.md#3-failure-first) |
+| Each native adapter keeps its own event listeners, so a listener added just before the first event misses it | One application registry fed by one event stream | [Who has the information](../SKILL.md#2-how-you-decide) |
+| A wrapper takes over cleanup from the value it holds, but a reset frees the value without it while a driver can still reach it | The value the driver can reach | [If a type stops cleaning up after itself](../../coding/references/rust.md#errors-panics-and-unsafe) |
 
 ---
 
@@ -74,3 +77,6 @@ See [Core rule 2](../SKILL.md#core-rule-2-a-check-only-holds-for-what-it-looked-
 | A host-size assertion passes but a foreign buffer has the wrong stride | The consuming representation | [Rust layout](../../coding/references/rust.md#types-and-invariants) |
 | A cost estimate arrives after the planner already chose | Evidence available at the deciding phase | [Only reorder with a reason](patterns.md#derived-state-and-accelerators) |
 | A protocol round trip works but the host displays a blank document | The actual consumer, including navigation and origin | [Consumer validation](../../coding/references/testing.md#rules) |
+| Closing an old window by its name removes listeners its replacement just registered | The exact instance being closed, not the reused name | [Clean up only what you created](../../coding/SKILL.md#3-failure-first) |
+| A per-poll timing metric records one sample for a scheduler pass that polled several tasks | The event the metric names, counted each time it happens | [Test the promise where it is made](../../method/SKILL.md#2-verifying) |
+| A list of accepted names is read as one entry per value, but aliases add names | What the producer promised, not the list's length | [Do not invent a postcondition](../../coding/references/rust.md#types-and-invariants) |
