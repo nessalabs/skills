@@ -181,14 +181,10 @@ configuration invalidated by the change in the same diff, including CI pins.
 
 **Before every push, get an authority review first.** Give an independent
 reviewer (a fresh subagent works) the base, the head, and what the change is
-for, but not your reasoning, and ask only the
+for, but not your reasoning, and have it apply
 [core rule 1](../system-architect/SKILL.md#core-rule-1-every-fact-has-one-authority)
-questions: for each fact, stream, limit, decision, or state the diff reads,
-keeps, or adds, who already owns it, and does the diff make a second one? A
-second owner is fixed by using or extending the first, before any other
-finding, because every bug in the copy goes away with the copy. You wrote the
-copy because you did not see the owner, so you are the wrong person to look
-for it.
+to the diff before any other review. You wrote the copy because you did not see
+the owner, so you are the wrong person to look for it.
 
 Read your diff in the web view as a stranger before sharing, checking in order:
 right problem, right design, correct, tested, readable, domain names, tidy
