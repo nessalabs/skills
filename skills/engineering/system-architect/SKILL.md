@@ -46,18 +46,18 @@ is a copy that will disagree with the original in its own way, and a reviewer
 then finds one bug per copy.
 
 For every fact your change touches, ask:
-0. **Does something already own it?** Search the whole repository for it (the
+1. **Does something already own it?** Search the whole repository for it (the
    method name, the store, the schema field, the policy action), not only the
    folder you are working in, and name the owner. Keeping a feature in its own
    folder means its code sits there and uses owners through what they publish;
    it never means rebuilding an owner inside the folder. If the owner lacks what
    you need, add it to the owner.
-1. **Who makes it?** Make values valid at creation; downstream repair is guessing.
-2. **Who decides it?** One function decides; callers use its answer.
-3. **Where does every path pass?** Put the rule at the one gateway nobody can bypass.
-4. **Who ends it?** Close, cancel, cleanup, and once-only claims move with ownership.
-5. **Where is the promise made?** Test the guarantee where consumers rely on it.
-6. **Fact or proxy?** Ask the authority directly rather than inferring from a handle, flush, or env var.
+2. **Who makes it?** Make values valid at creation; downstream repair is guessing.
+3. **Who decides it?** One function decides; callers use its answer.
+4. **Where does every path pass?** Put the rule at the one gateway nobody can bypass.
+5. **Who ends it?** Close, cancel, cleanup, and once-only claims move with ownership.
+6. **Where is the promise made?** Test the guarantee where consumers rely on it.
+7. **Fact or proxy?** Ask the authority directly rather than inferring from a handle, flush, or env var.
 
 Examples (full 37-row index in [core-rule-examples](references/core-rule-examples.md#core-rule-1-every-fact-has-one-authority)):
 
