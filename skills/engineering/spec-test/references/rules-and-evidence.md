@@ -28,7 +28,8 @@ does not copy it.
 | What could go wrong | Tag | Checked by |
 |---|---|---|
 | Steps from several parties interleave, retry or race | `[model]` | A TLA+ invariant, named on `Model rules:`, that a negative control breaks |
-| A pure decision gives a wrong answer for some input | `[provable]` | A Kani proof of the real function |
+| A pure decision gives a wrong answer for some input | `[provable]` | A Kani proof of the real function, when its values are numbers and enums |
+| The same, but the step carries text (ids, names) | `[property]` | Every state and event of a small finite domain, enumerated in a test |
 | Too many inputs to prove, but a law should hold | `[property]` | A generated-input test |
 | A person or caller sees the wrong thing | none | A test per required scenario; stress steps for app behavior |
 
@@ -41,7 +42,13 @@ Put each decision in a pure step: state and event in, new state or refusal
 out, with no I/O, clock or randomness
 ([contracts and state](../../coding/references/contracts-and-state.md)). The
 shell around it does the I/O and stays thin. A pure step can be proved with
-Kani over every input in a small domain, which no test can do.
+Kani over every input in a small domain. Check it one step at a time from any
+state that holds the invariant: that covers runs of every length.
+
+Kani's solver slows down badly on heap values. A step whose state holds
+strings can take many minutes for a single transition; enumerate a small
+finite domain (two ids, two versions) in an ordinary test instead, or make the
+step generic over its id types so Kani can use integers.
 
 A Kani harness proves nothing if its assumptions leave no input. Give every
 harness a `kani::cover!` for each case it is written for; spec-test does not
