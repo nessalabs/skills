@@ -119,7 +119,10 @@ original description claims. Read forward in history first.
 ## 3. Not drifting
 
 Turn every phase-2 finding into an artefact that fails when the property stops
-holding, and make drift structural rather than relying on discipline. In
+holding, and make drift structural rather than relying on discipline. A review
+finding is a phase-2 finding: fix the bug, then ask what class it belongs to
+and add the check that fails for the whole class (an architecture rule, a type,
+a schema rule), so the next agent hits the check before the reviewer. In
 regression tests, record the mechanism — what the code was doing, why the bug
 was possible, and any more thorough fix considered and rejected and why — so
 later readers do not reintroduce something worse.

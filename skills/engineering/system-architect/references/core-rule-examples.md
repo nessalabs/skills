@@ -49,6 +49,9 @@ See [Core rule 1](../SKILL.md#core-rule-1-every-fact-has-one-authority).
 | A directory exists while another process is still building it | The publisher that controls completion | [Artifact publication](patterns.md#derived-state-and-accelerators) |
 | A platform fallback runs the work inline and skips the "is a runtime running?" check the normal path makes | The public entry point, before it picks a platform path | [Put a rule where every path has to pass](../../coding/SKILL.md#3-failure-first) |
 | Each native adapter keeps its own event listeners, so a listener added just before the first event misses it | One application registry fed by one event stream | [Who has the information](../SKILL.md#2-how-you-decide) |
+| A new dialog reads and follows a record with its own client; review then finds its missed updates, its retry loop, its lost "access ended" and its lost retry identity, one per round | The module that already keeps that record live for the app | [Does something already own it?](../SKILL.md#core-rule-1-every-fact-has-one-authority) |
+| A new kind of owner (a team, not a person) is added, and every place that assumed "owner = the person asking" breaks one review round at a time | One type the compiler makes every site handle | [Store the real fact](../SKILL.md#4-tactical-rules-inside-a-context) |
+| A feature answers "may this person do it?" with its own comparison instead of asking the policy engine | The policy engine, asked through its port | [Who has the information](../SKILL.md#2-how-you-decide) |
 | A wrapper takes over cleanup from the value it holds, but a reset frees the value without it while a driver can still reach it | The value the driver can reach | [If a type stops cleaning up after itself](../../coding/references/rust.md#errors-panics-and-unsafe) |
 
 ---
@@ -61,6 +64,7 @@ See [Core rule 2](../SKILL.md#core-rule-2-a-check-only-holds-for-what-it-looked-
 | --- | --- | --- |
 | A queued update runs after its target was deleted, and crashes | The target as it is when the work runs, not when it was queued | [What you saw is a clue](../../coding/SKILL.md#3-failure-first) |
 | A permission check passes on a host name, which then resolves to a blocked address | The resolved address, at the step that uses it | [Check the thing you will use](../../coding/SKILL.md#3-failure-first) |
+| An answer holds the first 64 rows with nothing saying there are more, and the reader shows them as everything | Only the rows it holds; the answer says when there are more | [A bounded answer says when it holds less](../../coding/SKILL.md#3-failure-first) |
 | A setting meant for the target machine is checked with the build machine's path rules | The rules of the machine that will read it | [Surrounding settings are inputs](../../coding/SKILL.md#3-failure-first) |
 | The first request to fill a shared cache entry leaves its own base path inside, and later requests use the wrong base | Only what is the same for everyone; each request brings its own context | [A cache key must include everything that changes the result](patterns.md#derived-state-and-accelerators) |
 | Min and max stored in text order are used to skip data compared as numbers | The ordering the summary was built with | [Write down which way the error may run](patterns.md#derived-state-and-accelerators) |

@@ -1,6 +1,6 @@
 ---
 name: pull-requests
-description: "Write a pull request description, and review one. Owns the description template (Background, The problem, The solution, How we checked it, Tradeoffs and follow-ups, Rollout) with before-and-after mermaid diagrams, what evidence each kind of change needs, commit message conventions, how to size and split a change, and the review standard - what to look for in what order, how to treat a claim, what blocks and what does not, how to mark optional feedback, how to disagree, and how to receive review. Use when opening, describing, splitting, or reviewing a pull request, when writing a commit message, or when asked to explain a change to other people."
+description: "Write a pull request description, and review one. Owns the description template (Background, The problem, The solution, Who owns what, How we checked it, Tradeoffs and follow-ups, Rollout) with before-and-after mermaid diagrams, what evidence each kind of change needs, commit message conventions, how to size and split a change, and the review standard - what to look for in what order, how to treat a claim, what blocks and what does not, how to mark optional feedback, how to disagree, and how to receive review. Use when opening, describing, splitting, or reviewing a pull request, when writing a commit message, or when asked to explain a change to other people."
 ---
 
 # Pull requests
@@ -36,11 +36,15 @@ line) goes above the template, never inside a section.
    refactor or cleanup, explain why it is worth doing now.
 4. **The solution**: the same flow redrawn, then the steps in plain words, each
    naming the commit that does it (avoid a file-by-file list).
-5. **How we checked it**: plain bullets on what was asked and how you verified
+5. **Who owns what**: one row per fact, stream, limit, decision, or state the
+   change touches, naming its owner and whether the change used it, extended
+   it, or is the new owner. It is the result of the authority review in
+   [`coding`](../coding/SKILL.md#7-reviewing-your-own-diff).
+6. **How we checked it**: plain bullets on what was asked and how you verified
    it. See [Evidence](#evidence).
-6. **Tradeoffs and follow-ups**: what the change gives up and leaves for later.
+7. **Tradeoffs and follow-ups**: what the change gives up and leaves for later.
    See [Say what you deliberately did not do](#say-what-you-deliberately-did-not-do).
-7. **Rollout**: breaking changes, migrations, settings, and how to undo it
+8. **Rollout**: breaking changes, migrations, settings, and how to undo it
    ("Nothing special" is fine).
 
 Write from the issue and the diff rather than your notes: user-visible symptoms

@@ -121,7 +121,9 @@ six core questions:
    read, exit, timeout, unresolved name, ambient setting) with other causes?
 3. **Bounds and resources:** Does every queue, buffer, and retry loop enforce a
    real bound on the single path all callers pass, without holding shared
-   capacity for idle work?
+   capacity for idle work? Does every bounded answer say when it holds less
+   than everything, and is every count or summary made from the whole source,
+   not the part that fit?
 4. **Cleanup and re-entrancy:** Is every reservation rolled back or filled on
    failure, intent published before the first async boundary, cleanup tied to
    acquisition, and every external callback treated as a panic/re-entry boundary?
@@ -176,6 +178,17 @@ first; aim for under a couple hundred changed lines where practical
 configuration invalidated by the change in the same diff, including CI pins.
 
 ## 7. Reviewing your own diff
+
+**Before every push, get an authority review first.** Give an independent
+reviewer (a fresh subagent works) the base, the head, and what the change is
+for, but not your reasoning, and ask only the
+[core rule 1](../system-architect/SKILL.md#core-rule-1-every-fact-has-one-authority)
+questions: for each fact, stream, limit, decision, or state the diff reads,
+keeps, or adds, who already owns it, and does the diff make a second one? A
+second owner is fixed by using or extending the first, before any other
+finding, because every bug in the copy goes away with the copy. You wrote the
+copy because you did not see the owner, so you are the wrong person to look
+for it.
 
 Read your diff in the web view as a stranger before sharing, checking in order:
 right problem, right design, correct, tested, readable, domain names, tidy
