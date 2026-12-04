@@ -40,11 +40,15 @@ line) goes above the template, never inside a section.
    change touches, naming its owner and whether the change used it, extended
    it, or is the new owner. It is the result of the authority review in
    [`coding`](../coding/SKILL.md#7-reviewing-your-own-diff).
-6. **How we checked it**: plain bullets on what was asked and how you verified
+6. **Looks like the app**: for a change a person sees, each changed screen
+   beside the screen or mock it should match, and the visual coherence
+   review's findings and verdict from
+   [`coding`](../coding/SKILL.md#7-reviewing-your-own-diff). "None" otherwise.
+7. **How we checked it**: plain bullets on what was asked and how you verified
    it. See [Evidence](#evidence).
-7. **Tradeoffs and follow-ups**: what the change gives up and leaves for later.
+8. **Tradeoffs and follow-ups**: what the change gives up and leaves for later.
    See [Say what you deliberately did not do](#say-what-you-deliberately-did-not-do).
-8. **Rollout**: breaking changes, migrations, settings, and how to undo it
+9. **Rollout**: breaking changes, migrations, settings, and how to undo it
    ("Nothing special" is fine).
 
 Write from the issue and the diff rather than your notes: user-visible symptoms
