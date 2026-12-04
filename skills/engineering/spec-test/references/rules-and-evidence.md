@@ -51,7 +51,7 @@ count a harness whose cover was never reached.
 
 | Check | Name |
 |---|---|
-| Rust test | `spec_gate_003__two_windows` (`prop_gate_003` for a property) |
+| Rust test | `spec_gate_003_two_windows` (`prop_gate_003` for a property) |
 | TypeScript or Playwright test | `[GATE-003|test|two-windows] opens once` |
 | Kani harness | `proof_gate_002` |
 
