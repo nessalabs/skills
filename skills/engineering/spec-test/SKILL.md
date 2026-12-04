@@ -60,11 +60,8 @@ Before designing new types or modules, inspect the existing codebase:
   owns this fact or rule, extend or refactor that owner instead of creating a
   second place that decides the same thing
   ([core rule 1](../system-architect/SKILL.md#core-rule-1-every-fact-has-one-authority)).
-  This holds for state machines too: before modelling a new one, list the
-  machines that already own the same record or lifecycle (the same chat's
-  loading, live, and access-ended states), and model the change as new events
-  on those. A shared state name alone does not make two machines one owner. A model of a new
-  machine proves the copy is consistent with itself, not that it should exist.
+  Before modelling a new state machine, do that search for the machines that
+  already own its record or lifecycle, and model the change on them.
 
 ### 3. Advise against the user's guidance when warranted
 

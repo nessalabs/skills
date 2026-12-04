@@ -43,7 +43,11 @@ second authority appears is not a copied variable but a new feature that
 builds its own client for something the app already reads: its own fetch, its
 own subscription, its own retry, its own "access ended" handling. Each of those
 is a copy that will disagree with the original in its own way, and a reviewer
-then finds one bug per copy.
+then finds one bug per copy. A state machine is an owner too: a record's or a
+lifecycle's states (a chat's loading, live, and access-ended) belong to the
+machine that already moves it through them, so a change adds events to that
+machine. A shared state name alone does not make two machines one owner, and a
+model of a new machine proves only that the copy agrees with itself.
 
 For every fact your change touches, ask:
 1. **Does something already own it?** Search the whole repository for it (the
