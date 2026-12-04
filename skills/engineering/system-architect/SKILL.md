@@ -36,15 +36,34 @@ creates, decides, changes, checks, and ends it. Everything else asks that place
 or uses what it handed out. Bugs start when a second place guesses, keeps a
 copy, re-checks the rule, or patches the value downstream, and the two disagree.
 
-For every fact your change touches, ask:
-1. **Who makes it?** Make values valid at creation; downstream repair is guessing.
-2. **Who decides it?** One function decides; callers use its answer.
-3. **Where does every path pass?** Put the rule at the one gateway nobody can bypass.
-4. **Who ends it?** Close, cancel, cleanup, and once-only claims move with ownership.
-5. **Where is the promise made?** Test the guarantee where consumers rely on it.
-6. **Fact or proxy?** Ask the authority directly rather than inferring from a handle, flush, or env var.
+A fact is not only a stored value. A live view of a record, the retry of a
+send, a page bound, who may answer a question, and the states a screen moves
+through are facts too, and each already has an owner somewhere. The usual way a
+second authority appears is not a copied variable but a new feature that
+builds its own client for something the app already reads: its own fetch, its
+own subscription, its own retry, its own "access ended" handling. Each of those
+is a copy that will disagree with the original in its own way, and a reviewer
+then finds one bug per copy. A state machine is an owner too: a record's or a
+lifecycle's states (a chat's loading, live, and access-ended) belong to the
+machine that already moves it through them, so a change adds events to that
+machine. A shared state name alone does not make two machines one owner, and a
+model of a new machine proves only that the copy agrees with itself.
 
-Examples (full 34-row index in [core-rule-examples](references/core-rule-examples.md#core-rule-1-every-fact-has-one-authority)):
+For every fact your change touches, ask:
+1. **Does something already own it?** Search the whole repository for it (the
+   method name, the store, the schema field, the policy action), not only the
+   folder you are working in, and name the owner. Keeping a feature in its own
+   folder means its code sits there and uses owners through what they publish;
+   it never means rebuilding an owner inside the folder. If the owner lacks what
+   you need, add it to the owner.
+2. **Who makes it?** Make values valid at creation; downstream repair is guessing.
+3. **Who decides it?** One function decides; callers use its answer.
+4. **Where does every path pass?** Put the rule at the one gateway nobody can bypass.
+5. **Who ends it?** Close, cancel, cleanup, and once-only claims move with ownership.
+6. **Where is the promise made?** Test the guarantee where consumers rely on it.
+7. **Fact or proxy?** Ask the authority directly rather than inferring from a handle, flush, or env var.
+
+Examples (full 37-row index in [core-rule-examples](references/core-rule-examples.md#core-rule-1-every-fact-has-one-authority)):
 
 | What went wrong | Who should be in charge | Rule |
 | --- | --- | --- |
@@ -66,7 +85,7 @@ For every check or stored fact you rely on, ask:
 5. **Still justified?** Re-verify locks, caches, and shortcuts whenever sharing changes.
 
 If any answer is no, check again at use or take the slower safe path. Examples
-(full 21-row index in [core-rule-examples](references/core-rule-examples.md#core-rule-2-a-check-only-holds-for-what-it-looked-at)):
+(full 22-row index in [core-rule-examples](references/core-rule-examples.md#core-rule-2-a-check-only-holds-for-what-it-looked-at)):
 
 | What went wrong | What the check should have covered | Rule |
 | --- | --- | --- |

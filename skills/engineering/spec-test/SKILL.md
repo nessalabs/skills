@@ -60,6 +60,8 @@ Before designing new types or modules, inspect the existing codebase:
   owns this fact or rule, extend or refactor that owner instead of creating a
   second place that decides the same thing
   ([core rule 1](../system-architect/SKILL.md#core-rule-1-every-fact-has-one-authority)).
+  Before modelling a new state machine, do that search for the machines that
+  already own its record or lifecycle, and model the change on them.
 
 ### 3. Advise against the user's guidance when warranted
 
