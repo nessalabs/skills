@@ -189,9 +189,9 @@ the owner, so you are the wrong person to look for it.
 **When the diff changes what a person sees, get a visual coherence review
 too.** The look of a row, a header, or where a row keeps its actions is a fact
 like any other: the screens the app already has own it. A new screen that draws
-its own row lines up with nothing (text 4 px left of the card above, an icon
-floating between two lines, Rename and Remove on every row while the rest of
-the app keeps them behind ⋯). Give a fresh reviewer screenshots of each changed
+its own row lines up with nothing: its text starts a few pixels off the list
+above it, its icon floats between two lines, and its row actions sit in plain
+view where every other list keeps them in a menu. Give a fresh reviewer screenshots of each changed
 screen, in every theme and with a row hovered, beside the nearest existing
 screen with the same parts and the mock if there is one. It answers, with a
 crop or a measured number for each claim: is each part the component the app
