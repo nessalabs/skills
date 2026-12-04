@@ -68,7 +68,7 @@ fits, and you can also invoke them by name.
   user's intent before any code is written. Reach for it before implementing a
   feature, refactor, or stateful change, when reviewing a plan, or when
   `/spec-test` is invoked.
-  - References: [adversarial review](./spec-test/references/adversarial-review.md).
+  - References: [adversarial review](./spec-test/references/adversarial-review.md), [rules and evidence](./spec-test/references/rules-and-evidence.md).
 - **[wdym](./wdym/SKILL.md)**: write every message a person reads so they get
   it on the first read: the plain version first, sentences that are easy to
   follow, and asks that are easy to answer. Reach for it for any reply, status
