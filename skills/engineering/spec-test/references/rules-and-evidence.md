@@ -7,7 +7,8 @@ CI, see the gap.
 
 ## The feature file
 
-The plan lives in `design/features/<area>/<feature>.md`: **User intent**,
+Put the plan where the repository already keeps feature plans; spec-test's
+default is `design/features/<area>/<feature>.md`. It holds **User intent**,
 **Requirements**, **Plan**, **Adversarial review**. Each requirement has a
 stable ID, one sentence that can be true or false, and the cases it needs:
 
@@ -19,9 +20,9 @@ stable ID, one sentence that can be true or false, and the cases it needs:
   Required scenarios: two-windows, owner-closes
 ```
 
-Keep an existing ID when you change an existing rule. The state page in
-`docs/state` still owns the chart and the model; the feature links to it and
-does not copy it.
+Keep an existing ID when you change an existing rule. Whatever already owns
+the state chart and its model (a state page, a spec folder) keeps owning them;
+the feature links to it and does not copy it.
 
 ## Pick the check by what could go wrong
 
