@@ -186,6 +186,22 @@ for, but not your reasoning, and have it apply
 to the diff before any other review. You wrote the copy because you did not see
 the owner, so you are the wrong person to look for it.
 
+**When the diff changes what a person sees, get a visual coherence review
+too.** The look of a row, a header, or where a row keeps its actions is a fact
+like any other: the screens the app already has own it. A new screen that draws
+its own row lines up with nothing: its text starts a few pixels off the list
+above it, its icon floats between two lines, and its row actions sit in plain
+view where every other list keeps them in a menu. Give a fresh reviewer
+screenshots of each changed screen, in every theme and with a row hovered,
+beside the nearest existing screen with the same parts and the mock if there is
+one. It answers, with a crop or a measured number for each claim: is each part
+the component the app already uses, does it follow the app's pattern for the
+same job, do edges and sizes line up, do colours and spacing come from the
+tokens. It ends with a verdict and the commit it looked at, and the push waits
+for a clean one on that same commit: a later push needs the review again.
+Measure what you can (edges a few pixels apart, actions per row) with a script,
+so the reviewer starts from numbers rather than impressions.
+
 Read your diff in the web view as a stranger before sharing, checking in order:
 right problem, right design, correct, tested, readable, domain names, tidy
 ([`pull-requests`](../pull-requests/SKILL.md#what-to-actually-look-for)). First
