@@ -88,10 +88,10 @@ Keep the plan concrete enough to verify:
 - **Failure and concurrency cases:** what happens if the flow stops halfway,
   runs twice, races, or times out
   ([failure-first](../coding/SKILL.md#3-failure-first)).
-- **Formal model (for stateful, concurrent, or high-risk flows):** write a
-  small state-machine spec, property check, or TLA+ model covering the core
-  invariants and negative controls (see
-  [adversarial-review](references/adversarial-review.md)).
+- **Rules and their checks:** write the plan as a feature file whose rules
+  each name the kind of check that will prove them: a model with a negative
+  control for interleavings, a Kani proof for a pure decision, tests for
+  what a person sees. See [rules and evidence](references/rules-and-evidence.md).
 
 ### 5. Send to an adversarial review agent
 
@@ -133,5 +133,6 @@ The adversarial reviewer must:
 - [ ] Existing authorities, composable primitives, and preparatory refactoring opportunities were checked before adding new code
 - [ ] Any pushback against the user's guidance is stated plainly with a concrete tradeoff and alternative
 - [ ] Core invariants, state transitions, and failure/concurrency paths are explicit
+- [ ] Every rule has an ID and names its check: model, proof, property or test
 - [ ] An independent adversarial review agent verified the plan against the User Intent and checked for counterexamples and unnecessary complexity
 - [ ] Every blocking finding is resolved or escalated to the user before implementation begins
