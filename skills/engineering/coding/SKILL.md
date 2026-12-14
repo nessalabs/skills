@@ -198,7 +198,8 @@ one. It answers, with a crop or a measured number for each claim: is each part
 the component the app already uses, does it follow the app's pattern for the
 same job, do edges and sizes line up, do colours and spacing come from the
 tokens. It ends with a verdict and the commit it looked at, and the push waits
-for a clean one on that same commit: a later push needs the review again.
+for a clean one on that same commit: a later push needs the review again. The
+pull request carries the findings and verdict as text, never screenshots.
 Measure what you can (edges a few pixels apart, actions per row) with a script,
 so the reviewer starts from numbers rather than impressions.
 

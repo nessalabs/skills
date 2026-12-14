@@ -40,9 +40,8 @@ line) goes above the template, never inside a section.
    change touches, naming its owner and whether the change used it, extended
    it, or is the new owner. It is the result of the authority review in
    [`coding`](../coding/SKILL.md#7-reviewing-your-own-diff).
-6. **Looks like the app**: for a change a person sees, each changed screen
-   beside the screen or mock it should match, and the visual coherence
-   review's findings and verdict from
+6. **Looks like the app**: for a change a person sees, the visual coherence
+   review's findings and verdict, in text with no screenshots, from
    [`coding`](../coding/SKILL.md#7-reviewing-your-own-diff). "None" when no
    view or style file changes.
 7. **How we checked it**: plain bullets on what was asked and how you verified
