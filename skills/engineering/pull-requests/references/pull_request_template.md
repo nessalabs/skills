@@ -45,11 +45,11 @@ change touches no state at all.
 ## Looks like the app
 
 <!--
-For a change to what a person sees: each changed screen beside the existing
-screen or mock it should match, then the visual coherence review's findings
-table, its "**Verdict:** clean" line, and "**Reviewed head:**" with the
-commit it looked at, which must be the pull request's head. This is the
-result of the visual coherence review run before the push. When a view or
+For a change to what a person sees, in text with no screenshots: the visual
+coherence review's findings table, its "**Verdict:** clean" line, and
+"**Reviewed head:**" with the commit it looked at, which must be the pull
+request's head. This is the result of the visual coherence review run before
+the push. When a view or
 style file changes but nothing on screen does, write "**Verdict:** no
 visible change:" and why. "None" when no view or style file changes.
 -->
@@ -59,7 +59,7 @@ visible change:" and why. "None" when no view or style file changes.
 <!--
 Short bullets in plain English: what was asked, what we did to show it now
 works, and what we did not run and why. No test-name lists.
-Screenshots for anything a person sees; a diagram where it helps.
+A diagram where it helps. No screenshots: describe what a person sees in words.
 -->
 
 ## Tradeoffs and follow-ups

@@ -27,8 +27,9 @@ could not write a test, say so and explain why.
   releases the resource on cancellation; and state which exact state transition
   the regression test controls, plus whether the test could still pass if the
   intended operation never ran.
-- **A user-visible change**: include a screenshot or recording (both before and
-  after if the interface already existed).
+- **A user-visible change**: say in words what a person sees, before and after
+  if the interface already existed, with the visual coherence review's verdict.
+  No screenshots or recordings.
 - **A large mechanical change**: state which behaviour is preserved and how your
   checks cover it. For a generated rewrite, include a review of the
   specification and representative output, along with
