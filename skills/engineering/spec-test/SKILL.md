@@ -127,6 +127,28 @@ The adversarial reviewer must:
 - Once the plan clears review, hand off to [`coding`](../coding/SKILL.md) to
   implement (landing any preparatory refactoring commit first).
 
+## Greenfield bootstrap (opt-in)
+
+When starting a new repository or service—not when editing an existing one—you
+can scaffold the spec-test and DDD boundaries from day one so proofs and
+evidence stay cheap as the codebase grows:
+
+- **Feature specs:** keep plans under `design/features/<area>/<feature>.md`
+  with rule IDs and check kinds
+  ([rules and evidence](references/rules-and-evidence.md)).
+- **DDD bounded-context layout:** put pure domain state machines and value
+  objects in a zero-dependency `*-core` crate (Rust) or a pure `**/model/**`
+  folder with an ESLint `no-restricted-imports` purity guard (TypeScript); keep
+  ports, DTOs, and I/O in outer layers
+  ([DDD functional core and imperative shell](../system-architect/SKILL.md#ddd-functional-core-and-imperative-shell)).
+- **Evidence runner:** add a single `scripts/spec-evidence.sh` entrypoint that
+  runs unit/property tests, TLA+ trace replay, and Kani harnesses, emits
+  receipts via `spec-test receipt`, and finishes with `spec-test verify`.
+- **CI workflow:** cache the Kani toolchain (`~/.kani`) alongside Cargo/pnpm
+  dependencies, run Kani harnesses on `*-core`, run TLA+ action-tagged trace
+  replay, and gate merges on `spec-test verify`
+  ([rules and evidence](references/rules-and-evidence.md#cached-kani-ci)).
+
 ## Output checklist
 
 - [ ] **User Intent** states the actual user request cohesively, separating goal from suggested implementation
