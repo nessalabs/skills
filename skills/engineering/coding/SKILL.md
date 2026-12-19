@@ -83,6 +83,11 @@ or pure `**/model/**` in TypeScript) instead of leaking I/O or framework code
 inward
 ([`system-architect`](../system-architect/SKILL.md#ddd-functional-core-and-imperative-shell)).
 
+**State time and memory complexity up front.** For non-trivial loops, lookups,
+and allocations, note the expected `O(...)` runtime and memory footprint before
+coding—avoiding unnecessary heap copies or quadratic scans when an existing
+pattern or `O(1)`/`O(n)` structure fits.
+
 ### Principle: explicit contracts and state transitions
 
 When correctness depends on input rules, intermediate states, or messages
