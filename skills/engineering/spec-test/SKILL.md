@@ -141,12 +141,18 @@ evidence stay cheap as the codebase grows:
 - **DDD bounded-context layout:** separate the functional core from the
   imperative shell from day one
   ([DDD functional core and imperative shell](../system-architect/SKILL.md#ddd-functional-core-and-imperative-shell)).
+- **CLI prerequisite:** install the `spec-test` CLI (pinned to a commit or tag)
+  before running receipts or verification—e.g.
+  `pipx install "git+https://github.com/Varuas37/spec-test@<pinned-ref>"`.
 - **Evidence runner:** add a single `scripts/spec-evidence.sh` entrypoint that
-  runs unit/property tests, TLA+ trace replay, and Kani harnesses, emits
-  receipts via `spec-test receipt`, and finishes with `spec-test verify`.
-- **CI workflow:** cache the Kani toolchain (`~/.kani`) alongside Cargo/pnpm
-  dependencies, run Kani harnesses on `*-core`, run TLA+ action-tagged trace
-  replay, and gate merges on `spec-test verify`
+  runs the checks matching the service's language—unit/property tests plus Kani
+  harnesses for Rust `*-core` crates, and Vitest BFS plus TLA+ trace replay for
+  TypeScript `**/model/**` cores—emits receipts via `spec-test receipt`, and
+  finishes with `spec-test verify`.
+- **CI workflow:** cache toolchain dependencies (including `~/.kani` when the
+  service has Rust `*-core` crates), run the language-appropriate verification
+  checks (Kani on Rust `*-core`; Vitest BFS and TLA+ action-tagged trace replay
+  on TypeScript `**/model/**`), and gate merges on `spec-test verify`
   ([rules and evidence](references/rules-and-evidence.md#cached-kani-ci)).
 
 ## Output checklist

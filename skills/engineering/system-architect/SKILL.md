@@ -213,13 +213,16 @@ stay fast to test and formally provable:
 
 - **`domain`** (functional core): pure state machines, invariants, and value
   objects with zero I/O, clock, or framework dependencies—a zero-dependency
-  `*-core` crate in Rust or a pure `**/model/**` folder guarded by lint rules in
+  `*-core` crate for greenfield Rust bootstraps (existing Rust cores keep the
+  no-I/O boundary while allowing established pure dependencies such as decimal
+  or date libraries), or a pure `**/model/**` folder guarded by lint rules in
   TypeScript.
-- **`application`**: use-case orchestration, port traits/interfaces, and DTO
-  mapping between external payloads and domain types.
+- **`application`**: use-case orchestration, port traits/interfaces, and
+  mapping between application DTOs and domain types (adapters translate external
+  wire payloads into application DTOs at the boundary).
 - **`infrastructure` / `ui`** (imperative shell): storage, network, clocks,
-  process adapters, and UI components at the outer edge, wiring concrete
-  implementations into application ports.
+  process adapters, wire-payload translation, and UI components at the outer
+  edge, wiring concrete implementations into application ports.
 - **Contract-only hub dependencies:** shared hub crates or packages export only
   small value types, events, and port contracts—never concrete adapters or
   orchestration—so changing one bounded context keeps the CI blast radius small

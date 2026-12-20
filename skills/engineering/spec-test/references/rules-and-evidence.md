@@ -50,8 +50,11 @@ Kani's solver slows down badly on heap values, so do not fall back to `prop_*`
 tests just because a Rust domain state machine carries IDs. Default pure Rust
 domain state machines to generic opaque IDs (`struct State<Id = String>`) and
 instantiate them with `u8` under `#[cfg(kani)]` so Kani proves the real
-transition function in seconds. Fall back to finite-domain enumeration
-(`prop_*`) only when the step inspects or parses string contents.
+transition function in seconds. Because `u8` represents at most 256 distinct
+IDs, state that cardinality bound explicitly and confirm the property depends
+only on ID equality/identity within the bound (use another check for properties
+that depend on >256 distinct IDs). Fall back to finite-domain enumeration
+(`prop_*`) when the step inspects or parses string contents.
 
 In TypeScript, pair the pure `**/model/**` transition function with
 **bounded correspondence testing via action-tagged TLA+ trace replay**
@@ -80,8 +83,8 @@ passing check of its kind. Skipped, retried or vacuous checks do not count.
 
 ## Cached Kani CI
 
-Cache `~/.kani` and the Kani binaries keyed on the pinned verifier version so
-CI proves `*-core` crates without reinstalling on every run:
+Cache `~/.kani` and the Kani binaries keyed on OS, architecture, and the pinned
+verifier version so CI proves `*-core` crates without reinstalling on every run:
 
 ```yaml
 - uses: actions/cache@v4
@@ -91,7 +94,7 @@ CI proves `*-core` crates without reinstalling on every run:
       ~/.kani
       ~/.cargo/bin/cargo-kani
       ~/.cargo/bin/kani
-    key: ${{ runner.os }}-kani-0.61.0
+    key: ${{ runner.os }}-${{ runner.arch }}-kani-0.61.0
 - if: steps.kani-cache.outputs.cache-hit != 'true'
   run: |
     cargo install --locked kani-verifier --version 0.61.0
