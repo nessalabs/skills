@@ -83,8 +83,9 @@ passing check of its kind. Skipped, retried or vacuous checks do not count.
 
 ## Cached Kani CI
 
-Cache `~/.kani` and the Kani binaries keyed on OS, architecture, and the pinned
-verifier version so CI proves `*-core` crates without reinstalling on every run:
+Cache `~/.kani`, the Kani binaries, and `~/.rustup/toolchains` keyed on OS,
+architecture, and the pinned verifier version so CI restores both Kani and its
+symlinked Rust toolchain without reinstalling on every run:
 
 ```yaml
 - uses: actions/cache@v4
@@ -94,10 +95,11 @@ verifier version so CI proves `*-core` crates without reinstalling on every run:
       ~/.kani
       ~/.cargo/bin/cargo-kani
       ~/.cargo/bin/kani
+      ~/.rustup/toolchains
     key: ${{ runner.os }}-${{ runner.arch }}-kani-0.61.0
 - if: steps.kani-cache.outputs.cache-hit != 'true'
-  run: |
-    cargo install --locked kani-verifier --version 0.61.0
-    cargo kani setup
-- run: cargo kani -p <domain>-core --output-format terse
+  run: cargo install --locked kani-verifier --version 0.61.0
+- run: |
+    test -d ~/.kani/kani-0.61.0/toolchain/bin || cargo kani setup
+    cargo kani -p <domain>-core --output-format terse
 ```

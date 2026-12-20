@@ -141,18 +141,21 @@ evidence stay cheap as the codebase grows:
 - **DDD bounded-context layout:** separate the functional core from the
   imperative shell from day one
   ([DDD functional core and imperative shell](../system-architect/SKILL.md#ddd-functional-core-and-imperative-shell)).
-- **CLI prerequisite:** install the `spec-test` CLI (pinned to a commit or tag)
-  before running receipts or verification—e.g.
-  `pipx install "git+https://github.com/Varuas37/spec-test@<pinned-ref>"`.
+- **CLI prerequisite:** install a tested `spec-test` CLI commit that supports
+  `receipt` and `verify --evidence` (older tags such as `v0.4.0` lack
+  `receipt`), e.g.
+  `pipx install "git+https://github.com/Varuas37/spec-test@58adaf909a5573b5df0b03c89940677e7c9efd4f"`.
 - **Evidence runner:** add a single `scripts/spec-evidence.sh` entrypoint that
   runs the checks matching the service's language—unit/property tests plus Kani
   harnesses for Rust `*-core` crates, and Vitest BFS plus TLA+ trace replay for
   TypeScript `**/model/**` cores—emits receipts via `spec-test receipt`, and
-  finishes with `spec-test verify`.
-- **CI workflow:** cache toolchain dependencies (including `~/.kani` when the
-  service has Rust `*-core` crates), run the language-appropriate verification
-  checks (Kani on Rust `*-core`; Vitest BFS and TLA+ action-tagged trace replay
-  on TypeScript `**/model/**`), and gate merges on `spec-test verify`
+  finishes with `spec-test verify --evidence <receipt>...` passing every
+  generated receipt.
+- **CI workflow:** cache toolchain dependencies (including `~/.kani` and
+  `~/.rustup/toolchains` when the service has Rust `*-core` crates), run the
+  language-appropriate verification checks (Kani on Rust `*-core`; Vitest BFS
+  and TLA+ action-tagged trace replay on TypeScript `**/model/**`), and gate
+  merges on `spec-test verify --evidence <receipt>...`
   ([rules and evidence](references/rules-and-evidence.md#cached-kani-ci)).
 
 ## Output checklist
