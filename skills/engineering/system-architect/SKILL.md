@@ -224,10 +224,13 @@ stay fast to test and formally provable:
   small value types, events, and port contracts—never concrete adapters or
   orchestration—so changing one bounded context keeps the CI blast radius small
   and avoids rebuilding unrelated crates or packages.
-- **Complexity and pattern reuse:** state the `O(...)` time and space
-  complexity of core data structures and transitions up front, and reuse
-  established repository patterns and design systems rather than inventing
-  ad-hoc copies.
+
+### Time and space complexity
+
+State the expected `O(...)` time and memory/allocation bounds for core data
+structures, lookups, loops, and state transitions up front—avoiding naive,
+quadratic, or exponential work and unnecessary heap copies where a better data
+structure or an established repository pattern fits.
 
 ## 8. Vertical isolation
 

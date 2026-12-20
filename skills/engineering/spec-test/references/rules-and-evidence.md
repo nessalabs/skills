@@ -54,10 +54,13 @@ transition function in seconds. Fall back to finite-domain enumeration
 (`prop_*`) only when the step inspects or parses string contents.
 
 In TypeScript, pair the pure `**/model/**` transition function with
-**action-tagged TLA+ trace replay** (replaying TLC traces annotated with action
-names against the real reducer to prove code-model correspondence) and
-**Vitest BFS** (bounded breadth-first exploration over a small finite domain to
-exhaustively check domain invariants).
+**bounded correspondence testing via action-tagged TLA+ trace replay**
+(replaying TLC traces annotated with action names against the real reducer to
+check agreement on the visited states and actions; state the trace count,
+depth, and finite bounds because passing replays check only the explored traces
+and do not prove correspondence on unvisited branches or inputs outside the
+finite model) and **Vitest BFS** (bounded breadth-first exploration over a
+small finite domain, stating the explored state and input bounds).
 
 A Kani harness proves nothing if its assumptions leave no input. Give every
 harness a `kani::cover!` for each case it is written for; spec-test does not

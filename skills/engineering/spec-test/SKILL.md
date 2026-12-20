@@ -88,9 +88,8 @@ Keep the plan concrete enough to verify:
 - **Failure and concurrency cases:** what happens if the flow stops halfway,
   runs twice, races, or times out
   ([failure-first](../coding/SKILL.md#3-failure-first)).
-- **Time and space complexity:** state expected `O(...)` runtime and
-  memory/allocation bounds for core operations, and call out when a better data
-  structure or existing pattern avoids naive, quadratic, or exponential work.
+- **Time and space complexity:** record expected bounds for core operations
+  ([time and space complexity](../system-architect/SKILL.md#time-and-space-complexity)).
 - **Rules and their checks:** write the plan as a feature file whose rules
   each name the kind of check that will prove them: a model with a negative
   control for interleavings, a Kani proof for a pure decision, tests for
@@ -139,10 +138,8 @@ evidence stay cheap as the codebase grows:
 - **Feature specs:** keep plans under `design/features/<area>/<feature>.md`
   with rule IDs and check kinds
   ([rules and evidence](references/rules-and-evidence.md)).
-- **DDD bounded-context layout:** put pure domain state machines and value
-  objects in a zero-dependency `*-core` crate (Rust) or a pure `**/model/**`
-  folder with an ESLint `no-restricted-imports` purity guard (TypeScript); keep
-  ports, DTOs, and I/O in outer layers
+- **DDD bounded-context layout:** separate the functional core from the
+  imperative shell from day one
   ([DDD functional core and imperative shell](../system-architect/SKILL.md#ddd-functional-core-and-imperative-shell)).
 - **Evidence runner:** add a single `scripts/spec-evidence.sh` entrypoint that
   runs unit/property tests, TLA+ trace replay, and Kani harnesses, emits
@@ -158,7 +155,7 @@ evidence stay cheap as the codebase grows:
 - [ ] Existing authorities, composable primitives, and preparatory refactoring opportunities were checked before adding new code
 - [ ] Any pushback against the user's guidance is stated plainly with a concrete tradeoff and alternative
 - [ ] Core invariants, state transitions, and failure/concurrency paths are explicit
-- [ ] Expected time and space complexity (`O(...)` runtime and memory/allocation bounds) are stated for core operations, avoiding naive/quadratic/exponential work where a better structure or existing pattern fits
+- [ ] Expected time and space complexity is stated for core operations ([time and space complexity](../system-architect/SKILL.md#time-and-space-complexity))
 - [ ] Every rule has an ID and names its check: model, proof, property or test
 - [ ] An independent adversarial review agent verified the plan against the User Intent and checked for counterexamples and unnecessary complexity
 - [ ] Every blocking finding is resolved or escalated to the user before implementation begins

@@ -77,16 +77,11 @@ branch in a core function, or a threaded flag usually means composing on top of
 the core instead
 ([`system-architect`](../system-architect/SKILL.md#6-small-core-composable-pieces)).
 
-**Route stateful decisions into `domain`.** Put new state transitions and
-value-object invariants in `domain` (a zero-dependency `*-core` crate in Rust
-or pure `**/model/**` in TypeScript) instead of leaking I/O or framework code
-inward
-([`system-architect`](../system-architect/SKILL.md#ddd-functional-core-and-imperative-shell)).
-
-**State time and memory complexity up front.** For non-trivial loops, lookups,
-and allocations, note the expected `O(...)` runtime and memory footprint before
-coding—avoiding unnecessary heap copies or quadratic scans when an existing
-pattern or `O(1)`/`O(n)` structure fits.
+Keep stateful decisions inside the functional core
+([`system-architect`](../system-architect/SKILL.md#ddd-functional-core-and-imperative-shell)),
+and check expected runtime and memory cost before writing non-trivial loops,
+lookups, or allocations
+([`system-architect`](../system-architect/SKILL.md#time-and-space-complexity)).
 
 ### Principle: explicit contracts and state transitions
 
