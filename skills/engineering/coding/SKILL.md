@@ -77,6 +77,12 @@ branch in a core function, or a threaded flag usually means composing on top of
 the core instead
 ([`system-architect`](../system-architect/SKILL.md#6-small-core-composable-pieces)).
 
+Keep stateful decisions inside the functional core
+([`system-architect`](../system-architect/SKILL.md#ddd-functional-core-and-imperative-shell)),
+and check expected runtime and memory cost before writing non-trivial loops,
+lookups, or allocations
+([`system-architect`](../system-architect/SKILL.md#time-and-space-complexity)).
+
 ### Principle: explicit contracts and state transitions
 
 When correctness depends on input rules, intermediate states, or messages

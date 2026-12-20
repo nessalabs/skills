@@ -206,6 +206,35 @@ before writing anything.
   the boundary**. Full layout and process boundaries live in
   [structure](references/structure.md).
 
+### DDD functional core and imperative shell
+
+Keep pure business rules isolated from I/O, frameworks, and transport so they
+stay fast to test and formally provable:
+
+- **`domain`** (functional core): pure state machines, invariants, and value
+  objects with zero I/O, clock, or framework dependencies—a zero-dependency
+  `*-core` crate for greenfield Rust bootstraps (existing Rust cores keep the
+  no-I/O boundary while allowing established pure dependencies such as decimal
+  or date libraries), or a pure `**/model/**` folder guarded by lint rules in
+  TypeScript.
+- **`application`**: use-case orchestration, port traits/interfaces, and
+  mapping between application DTOs and domain types (adapters translate external
+  wire payloads into application DTOs at the boundary).
+- **`infrastructure` / `ui`** (imperative shell): storage, network, clocks,
+  process adapters, wire-payload translation, and UI components at the outer
+  edge, wiring concrete implementations into application ports.
+- **Contract-only hub dependencies:** shared hub crates or packages export only
+  small value types, events, and port contracts—never concrete adapters or
+  orchestration—so changing one bounded context keeps the CI blast radius small
+  and avoids rebuilding unrelated crates or packages.
+
+### Time and space complexity
+
+State the expected `O(...)` time and memory/allocation bounds for core data
+structures, lookups, loops, and state transitions up front—avoiding naive,
+quadratic, or exponential work and unnecessary heap copies where a better data
+structure or an established repository pattern fits.
+
 ## 8. Vertical isolation
 
 Product features sit on top of the core, never inside it. Even when a one-line

@@ -29,8 +29,8 @@ the feature links to it and does not copy it.
 | What could go wrong | Tag | Checked by |
 |---|---|---|
 | Steps from several parties interleave, retry or race | `[model]` | A TLA+ invariant, named on `Model rules:`, that a negative control breaks |
-| A pure decision gives a wrong answer for some input | `[provable]` | A Kani proof of the real function, when its values are numbers and enums |
-| The same, but the step carries text (ids, names) | `[property]` | Every state and event of a small finite domain, enumerated in a test |
+| A pure Rust domain decision gives a wrong answer for some input | `[provable]` | A Kani proof of the real function (default opaque IDs to `<Id = String>` and prove with `u8`) |
+| A pure TypeScript domain decision, or a step that parses text | `[property]` | Action-tagged TLA+ trace replay + Vitest BFS over a small finite domain, or finite enumeration in Rust |
 | Too many inputs to prove, but a law should hold | `[property]` | A generated-input test |
 | A person or caller sees the wrong thing | none | A test per required scenario; stress steps for app behavior |
 
@@ -46,10 +46,24 @@ shell around it does the I/O and stays thin. A pure step can be proved with
 Kani over every input in a small domain. Check it one step at a time from any
 state that holds the invariant: that covers runs of every length.
 
-Kani's solver slows down badly on heap values. A step whose state holds
-strings can take many minutes for a single transition; enumerate a small
-finite domain (two ids, two versions) in an ordinary test instead, or make the
-step generic over its id types so Kani can use integers.
+Kani's solver slows down badly on heap values, so do not fall back to `prop_*`
+tests just because a Rust domain state machine carries IDs. Default pure Rust
+domain state machines to generic opaque IDs (`struct State<Id = String>`) and
+instantiate them with `u8` under `#[cfg(kani)]` so Kani proves the real
+transition function in seconds. Because `u8` represents at most 256 distinct
+IDs, state that cardinality bound explicitly and confirm the property depends
+only on ID equality/identity within the bound (use another check for properties
+that depend on >256 distinct IDs). Fall back to finite-domain enumeration
+(`prop_*`) when the step inspects or parses string contents.
+
+In TypeScript, pair the pure `**/model/**` transition function with
+**bounded correspondence testing via action-tagged TLA+ trace replay**
+(replaying TLC traces annotated with action names against the real reducer to
+check agreement on the visited states and actions; state the trace count,
+depth, and finite bounds because passing replays check only the explored traces
+and do not prove correspondence on unvisited branches or inputs outside the
+finite model) and **Vitest BFS** (bounded breadth-first exploration over a
+small finite domain, stating the explored state and input bounds).
 
 A Kani harness proves nothing if its assumptions leave no input. Give every
 harness a `kani::cover!` for each case it is written for; spec-test does not
@@ -66,3 +80,26 @@ count a harness whose cover was never reached.
 `spec-test receipt junit | kani | model` turns each runner's output into
 evidence, and `spec-test verify --evidence ...` fails when a rule has no
 passing check of its kind. Skipped, retried or vacuous checks do not count.
+
+## Cached Kani CI
+
+Cache `~/.kani`, the Kani binaries, and `~/.rustup/toolchains` keyed on OS,
+architecture, and the pinned verifier version so CI restores both Kani and its
+symlinked Rust toolchain without reinstalling on every run:
+
+```yaml
+- uses: actions/cache@v4
+  id: kani-cache
+  with:
+    path: |
+      ~/.kani
+      ~/.cargo/bin/cargo-kani
+      ~/.cargo/bin/kani
+      ~/.rustup/toolchains
+    key: ${{ runner.os }}-${{ runner.arch }}-kani-0.61.0
+- if: steps.kani-cache.outputs.cache-hit != 'true'
+  run: cargo install --locked kani-verifier --version 0.61.0
+- run: |
+    test -d ~/.kani/kani-0.61.0/toolchain/bin || cargo kani setup
+    cargo kani -p <domain>-core --output-format terse
+```

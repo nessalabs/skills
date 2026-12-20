@@ -88,6 +88,8 @@ Keep the plan concrete enough to verify:
 - **Failure and concurrency cases:** what happens if the flow stops halfway,
   runs twice, races, or times out
   ([failure-first](../coding/SKILL.md#3-failure-first)).
+- **Time and space complexity:** record expected bounds for core operations
+  ([time and space complexity](../system-architect/SKILL.md#time-and-space-complexity)).
 - **Rules and their checks:** write the plan as a feature file whose rules
   each name the kind of check that will prove them: a model with a negative
   control for interleavings, a Kani proof for a pure decision, tests for
@@ -127,12 +129,42 @@ The adversarial reviewer must:
 - Once the plan clears review, hand off to [`coding`](../coding/SKILL.md) to
   implement (landing any preparatory refactoring commit first).
 
+## Greenfield bootstrap (opt-in)
+
+When starting a new repository or service—not when editing an existing one—you
+can scaffold the spec-test and DDD boundaries from day one so proofs and
+evidence stay cheap as the codebase grows:
+
+- **Feature specs:** keep plans under `design/features/<area>/<feature>.md`
+  with rule IDs and check kinds
+  ([rules and evidence](references/rules-and-evidence.md)).
+- **DDD bounded-context layout:** separate the functional core from the
+  imperative shell from day one
+  ([DDD functional core and imperative shell](../system-architect/SKILL.md#ddd-functional-core-and-imperative-shell)).
+- **CLI prerequisite:** install a tested `spec-test` CLI commit that supports
+  `receipt` and `verify --evidence` (older tags such as `v0.4.0` lack
+  `receipt`), e.g.
+  `pipx install "git+https://github.com/Varuas37/spec-test@58adaf909a5573b5df0b03c89940677e7c9efd4f"`.
+- **Evidence runner:** add a single `scripts/spec-evidence.sh` entrypoint that
+  runs the checks matching the service's language—unit/property tests plus Kani
+  harnesses for Rust `*-core` crates, and Vitest BFS plus TLA+ trace replay for
+  TypeScript `**/model/**` cores—emits receipts via `spec-test receipt`, and
+  finishes with `spec-test verify --evidence <receipt>...` passing every
+  generated receipt.
+- **CI workflow:** cache toolchain dependencies (including `~/.kani` and
+  `~/.rustup/toolchains` when the service has Rust `*-core` crates), run the
+  language-appropriate verification checks (Kani on Rust `*-core`; Vitest BFS
+  and TLA+ action-tagged trace replay on TypeScript `**/model/**`), and gate
+  merges on `spec-test verify --evidence <receipt>...`
+  ([rules and evidence](references/rules-and-evidence.md#cached-kani-ci)).
+
 ## Output checklist
 
 - [ ] **User Intent** states the actual user request cohesively, separating goal from suggested implementation
 - [ ] Existing authorities, composable primitives, and preparatory refactoring opportunities were checked before adding new code
 - [ ] Any pushback against the user's guidance is stated plainly with a concrete tradeoff and alternative
 - [ ] Core invariants, state transitions, and failure/concurrency paths are explicit
+- [ ] Expected time and space complexity is stated for core operations ([time and space complexity](../system-architect/SKILL.md#time-and-space-complexity))
 - [ ] Every rule has an ID and names its check: model, proof, property or test
 - [ ] An independent adversarial review agent verified the plan against the User Intent and checked for counterexamples and unnecessary complexity
 - [ ] Every blocking finding is resolved or escalated to the user before implementation begins
