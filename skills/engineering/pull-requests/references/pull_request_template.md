@@ -62,6 +62,15 @@ works, and what we did not run and why. No test-name lists.
 A diagram where it helps. No screenshots: describe what a person sees in words.
 -->
 
+## What we missed
+
+<!--
+One line per real problem someone else found after this pull request opened,
+or that had already shipped and this one fixes: its class, who found it, the
+commit that fixes it, and what was wrong. The repository's own standards list
+the classes. "None" until something is found.
+-->
+
 ## Tradeoffs and follow-ups
 
 <!--
