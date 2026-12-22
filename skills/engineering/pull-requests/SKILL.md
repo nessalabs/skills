@@ -1,6 +1,6 @@
 ---
 name: pull-requests
-description: "Write a pull request description, and review one. Owns the description template (Background, The problem, The solution, Who owns what, Looks like the app, How we checked it, Tradeoffs and follow-ups, Rollout) with before-and-after mermaid diagrams, what evidence each kind of change needs, commit message conventions, how to size and split a change, and the review standard - what to look for in what order, how to treat a claim, what blocks and what does not, how to mark optional feedback, how to disagree, and how to receive review. Use when opening, describing, splitting, or reviewing a pull request, when writing a commit message, or when asked to explain a change to other people."
+description: "Write a pull request description, and review one. Owns the description template (Background, The problem, The solution, Who owns what, Looks like the app, How we checked it, What we missed, Tradeoffs and follow-ups, Rollout) with before-and-after mermaid diagrams, what evidence each kind of change needs, commit message conventions, how to size and split a change, and the review standard - what to look for in what order, how to treat a claim, what blocks and what does not, how to mark optional feedback, how to disagree, and how to receive review. Use when opening, describing, splitting, or reviewing a pull request, when writing a commit message, or when asked to explain a change to other people."
 ---
 
 # Pull requests
@@ -46,10 +46,15 @@ line) goes above the template, never inside a section.
    view or style file changes.
 7. **How we checked it**: plain bullets on what was asked and how you verified
    it. See [Evidence](#evidence).
-8. **Tradeoffs and follow-ups**: what the change gives up and leaves for later.
+8. **What we missed**: one line per real problem that a reviewer, CI, or a
+   person found after the pull request opened, or that had already shipped.
+   Give its class from the repository's standards, who found it, and the commit
+   that fixes it, so repeats can be counted and their cause fixed. Leave out
+   rejected findings and what your own review caught.
+9. **Tradeoffs and follow-ups**: what the change gives up and leaves for later.
    See [Say what you deliberately did not do](#say-what-you-deliberately-did-not-do).
-9. **Rollout**: breaking changes, migrations, settings, and how to undo it
-   ("Nothing special" is fine).
+10. **Rollout**: breaking changes, migrations, settings, and how to undo it
+    ("Nothing special" is fine).
 
 Write from the issue and the diff rather than your notes: user-visible symptoms
 first, only the function names a reviewer needs to check, and review history in
