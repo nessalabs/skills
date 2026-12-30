@@ -152,15 +152,16 @@ evidence stay cheap as the codebase grows:
   `pipx install "git+https://github.com/Varuas37/spec-test@58adaf909a5573b5df0b03c89940677e7c9efd4f"`.
 - **Evidence runner:** add a single `scripts/spec-evidence.sh` entrypoint that
   runs the checks matching the service's language—unit/property tests plus Kani
-  harnesses for Rust `*-core` crates, and Vitest BFS plus TLA+ trace replay for
-  TypeScript `**/model/**` cores—emits receipts via `spec-test receipt`, and
-  finishes with `spec-test verify --evidence <receipt>...` passing every
-  generated receipt.
+  harnesses for Rust `*-core` crates, Vitest BFS for TypeScript `**/model/**`
+  cores, and action-tagged TLA+ trace replay for every applicable `[model]` spec
+  in any language—emits receipts via `spec-test receipt`, and finishes with
+  `spec-test verify --evidence <receipt>...` passing every generated receipt.
 - **CI workflow:** cache toolchain dependencies (including `~/.kani` and
   `~/.rustup/toolchains` when the service has Rust `*-core` crates), run the
-  language-appropriate verification checks (Kani on Rust `*-core`; Vitest BFS
-  and TLA+ action-tagged trace replay on TypeScript `**/model/**`), and gate
-  merges on `spec-test verify --evidence <receipt>...`
+  verification checks (Kani on Rust `*-core`, Vitest BFS on TypeScript
+  `**/model/**`, and action-tagged TLA+ trace replay for every applicable
+  `[model]` spec in any language), and gate merges on
+  `spec-test verify --evidence <receipt>...`
   ([rules and evidence](references/rules-and-evidence.md#cached-kani-ci)).
 
 ## Output checklist

@@ -62,12 +62,13 @@ that depend on >256 distinct IDs). Fall back to finite-domain enumeration
 Pair any `[model]` TLA+ spec with **bounded correspondence testing via
 action-tagged trace replay** against the real pure transition function (in
 Rust, TypeScript, or any other language). Emit an explicit action tag (such as
-`lastAction`) in the TLA+ spec so the replay adapter never guesses actions from
-state diffs, and state the trace count, depth, and finite bounds because passing
-replays check only the explored traces and do not prove correspondence on
-unvisited branches or inputs outside the finite model. In TypeScript
-`**/model/**`, also pair with **Vitest BFS** (bounded breadth-first exploration
-over a small finite domain, stating the explored state and input bounds).
+`lastAction`) and its arguments in the TLA+ spec so the replay adapter never
+guesses actions or arguments from state diffs, and state the trace count, depth,
+and finite bounds because passing replays check only the explored traces and do
+not prove correspondence on unvisited branches or inputs outside the finite
+model. In TypeScript `**/model/**`, also pair with **Vitest BFS** (bounded
+breadth-first exploration over a small finite domain, stating the explored state
+and input bounds).
 
 A Kani harness proves nothing if its assumptions leave no input. Give every
 harness a `kani::cover!` for each case it is written for; spec-test does not
