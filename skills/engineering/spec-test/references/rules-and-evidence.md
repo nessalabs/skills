@@ -44,7 +44,10 @@ out, with no I/O, clock or randomness
 ([contracts and state](../../coding/references/contracts-and-state.md)). The
 shell around it does the I/O and stays thin. A pure step can be proved with
 Kani over every input in a small domain. Check it one step at a time from any
-state that holds the invariant: that covers runs of every length.
+state that holds the invariant: that covers runs of every length. Never prove
+a step under an assumed invariant that public callers can bypass—keep
+invariant-bearing fields private behind validated constructors and read-only
+accessors, and have the proof construct states through that public boundary.
 
 Kani's solver slows down badly on heap values, so do not fall back to `prop_*`
 tests just because a Rust domain state machine carries IDs. Default pure Rust
@@ -56,14 +59,15 @@ only on ID equality/identity within the bound (use another check for properties
 that depend on >256 distinct IDs). Fall back to finite-domain enumeration
 (`prop_*`) when the step inspects or parses string contents.
 
-In TypeScript, pair the pure `**/model/**` transition function with
-**bounded correspondence testing via action-tagged TLA+ trace replay**
-(replaying TLC traces annotated with action names against the real reducer to
-check agreement on the visited states and actions; state the trace count,
-depth, and finite bounds because passing replays check only the explored traces
-and do not prove correspondence on unvisited branches or inputs outside the
-finite model) and **Vitest BFS** (bounded breadth-first exploration over a
-small finite domain, stating the explored state and input bounds).
+Pair any `[model]` TLA+ spec with **bounded correspondence testing via
+action-tagged trace replay** against the real pure transition function (in
+Rust, TypeScript, or any other language). Emit an explicit action tag (such as
+`lastAction`) in the TLA+ spec so the replay adapter never guesses actions from
+state diffs, and state the trace count, depth, and finite bounds because passing
+replays check only the explored traces and do not prove correspondence on
+unvisited branches or inputs outside the finite model. In TypeScript
+`**/model/**`, also pair with **Vitest BFS** (bounded breadth-first exploration
+over a small finite domain, stating the explored state and input bounds).
 
 A Kani harness proves nothing if its assumptions leave no input. Give every
 harness a `kani::cover!` for each case it is written for; spec-test does not
