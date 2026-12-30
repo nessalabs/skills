@@ -34,7 +34,8 @@ Do the following:
    check whether any sequence of events—interruption, retry, duplicate, race,
    timeout, or stale check—violates an invariant.
 3. Inspect the actual codebase around the files the plan touches. Check:
-   - Does the plan create a second authority for a fact that already has one?
+   - Does the plan's Authority Table match the repo, or does it create a second
+     authority for a fact that already has one?
    - Could reusing or refactoring existing logic first make the change much
      smaller and simpler instead of adding a parallel path?
    - Are there repeating patterns that call for one clean composable primitive?
@@ -74,7 +75,10 @@ Match the weight of formal verification to the risk of the change:
   - A concrete counterexample showing an invariant or User Intent requirement
     can be violated (halfway failure, duplicate run, race, stale check).
   - A silent gap where part of the User Intent is unhandled or contradicted.
-  - A second source of authority for an existing fact or rule.
+  - Pulling in work explicitly listed under **Non-goals / Deferred follow-ups**
+    instead of keeping it in a follow-up.
+  - A missing Authority Table entry or a second source of authority for an
+    existing fact or rule.
   - A large parallel code path where a small preparatory refactor of existing
     code would solve the same problem cleanly.
 - **Advisory (surface to user, do not silently override):**

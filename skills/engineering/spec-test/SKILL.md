@@ -42,6 +42,8 @@ the user actually asked for in plain words:
 - Separate **the goal** from **any implementation approach the user suggested**.
   Quote or paraphrase their actual message accurately so the reviewer can check
   the plan against the real ask, rather than a softened rewrite.
+- Name explicit **Non-goals / Deferred follow-ups** from the issue or request so
+  the plan does not quietly pull later work into the same change.
 
 ### 2. Search for primitives, reuse, and preparatory refactoring
 
@@ -82,6 +84,9 @@ Keep the plan concrete enough to verify:
 - **Architecture and reuse:** which existing authorities/primitives you reuse,
   any preparatory refactoring step (separate from the behaviour change), and
   what new composable pieces you add.
+- **Authority table:** for every mutable fact the change touches, write a row
+  `Fact | Single owner (path) | Other processes/layers (none or read-only cache)`.
+  Search the repo for existing owners first; an unsearched "new" owner is a gap.
 - **Contracts and invariants:** explicit inputs, preconditions, postconditions,
   and the "must always hold" invariants
   ([contracts & state](../coding/references/contracts-and-state.md)).
@@ -160,8 +165,8 @@ evidence stay cheap as the codebase grows:
 
 ## Output checklist
 
-- [ ] **User Intent** states the actual user request cohesively, separating goal from suggested implementation
-- [ ] Existing authorities, composable primitives, and preparatory refactoring opportunities were checked before adding new code
+- [ ] **User Intent** states the actual user request cohesively, separating goal from suggested implementation, and names explicit **Non-goals / Deferred follow-ups**
+- [ ] Existing authorities, composable primitives, and preparatory refactoring opportunities were checked before adding new code, with an **Authority table** (`Fact | Single owner | Other processes/layers`) for every mutable fact
 - [ ] Any pushback against the user's guidance is stated plainly with a concrete tradeoff and alternative
 - [ ] Core invariants, state transitions, and failure/concurrency paths are explicit
 - [ ] Expected time and space complexity is stated for core operations ([time and space complexity](../system-architect/SKILL.md#time-and-space-complexity))
