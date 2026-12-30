@@ -42,6 +42,8 @@ the user actually asked for in plain words:
 - Separate **the goal** from **any implementation approach the user suggested**.
   Quote or paraphrase their actual message accurately so the reviewer can check
   the plan against the real ask, rather than a softened rewrite.
+- Name explicit **Non-goals / Deferred follow-ups** from the issue or request so
+  the plan does not quietly pull later work into the same change.
 
 ### 2. Search for primitives, reuse, and preparatory refactoring
 
@@ -82,6 +84,9 @@ Keep the plan concrete enough to verify:
 - **Architecture and reuse:** which existing authorities/primitives you reuse,
   any preparatory refactoring step (separate from the behaviour change), and
   what new composable pieces you add.
+- **Authority table:** for every mutable fact the change touches, write a row
+  `Fact | Single owner (path) | Other processes/layers (none or read-only cache)`.
+  Search the repo for existing owners first; an unsearched "new" owner is a gap.
 - **Contracts and invariants:** explicit inputs, preconditions, postconditions,
   and the "must always hold" invariants
   ([contracts & state](../coding/references/contracts-and-state.md)).
@@ -147,21 +152,22 @@ evidence stay cheap as the codebase grows:
   `pipx install "git+https://github.com/Varuas37/spec-test@58adaf909a5573b5df0b03c89940677e7c9efd4f"`.
 - **Evidence runner:** add a single `scripts/spec-evidence.sh` entrypoint that
   runs the checks matching the service's language—unit/property tests plus Kani
-  harnesses for Rust `*-core` crates, and Vitest BFS plus TLA+ trace replay for
-  TypeScript `**/model/**` cores—emits receipts via `spec-test receipt`, and
-  finishes with `spec-test verify --evidence <receipt>...` passing every
-  generated receipt.
+  harnesses for Rust `*-core` crates, Vitest BFS for TypeScript `**/model/**`
+  cores, and action-tagged TLA+ trace replay for every applicable `[model]` spec
+  in any language—emits receipts via `spec-test receipt`, and finishes with
+  `spec-test verify --evidence <receipt>...` passing every generated receipt.
 - **CI workflow:** cache toolchain dependencies (including `~/.kani` and
   `~/.rustup/toolchains` when the service has Rust `*-core` crates), run the
-  language-appropriate verification checks (Kani on Rust `*-core`; Vitest BFS
-  and TLA+ action-tagged trace replay on TypeScript `**/model/**`), and gate
-  merges on `spec-test verify --evidence <receipt>...`
+  verification checks (Kani on Rust `*-core`, Vitest BFS on TypeScript
+  `**/model/**`, and action-tagged TLA+ trace replay for every applicable
+  `[model]` spec in any language), and gate merges on
+  `spec-test verify --evidence <receipt>...`
   ([rules and evidence](references/rules-and-evidence.md#cached-kani-ci)).
 
 ## Output checklist
 
-- [ ] **User Intent** states the actual user request cohesively, separating goal from suggested implementation
-- [ ] Existing authorities, composable primitives, and preparatory refactoring opportunities were checked before adding new code
+- [ ] **User Intent** states the actual user request cohesively, separating goal from suggested implementation, and names explicit **Non-goals / Deferred follow-ups**
+- [ ] Existing authorities, composable primitives, and preparatory refactoring opportunities were checked before adding new code, with an **Authority table** (`Fact | Single owner | Other processes/layers`) for every mutable fact
 - [ ] Any pushback against the user's guidance is stated plainly with a concrete tradeoff and alternative
 - [ ] Core invariants, state transitions, and failure/concurrency paths are explicit
 - [ ] Expected time and space complexity is stated for core operations ([time and space complexity](../system-architect/SKILL.md#time-and-space-complexity))

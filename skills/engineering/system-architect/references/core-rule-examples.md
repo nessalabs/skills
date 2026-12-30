@@ -54,6 +54,7 @@ See [Core rule 1](../SKILL.md#core-rule-1-every-fact-has-one-authority).
 | A new kind of owner (a team, not a person) is added, and every place that assumed "owner = the person asking" breaks one review round at a time | One type the compiler makes every site handle | [Store the real fact](../SKILL.md#4-tactical-rules-inside-a-context) |
 | A feature answers "may this person do it?" with its own comparison instead of asking the policy engine | The policy engine, asked through its port | [Who has the information](../SKILL.md#2-how-you-decide) |
 | A wrapper takes over cleanup from the value it holds, but a reset frees the value without it while a driver can still reach it | The value the driver can reach | [If a type stops cleaning up after itself](../../coding/references/rust.md#errors-panics-and-unsafe) |
+| A plan names a new owner for a mutable fact without searching the repo, and two components end up mutating the same state | The single owner recorded in the plan's authority table after searching the codebase | [Authority table](../../spec-test/SKILL.md#4-write-the-plan-and-formal-specification) |
 
 ---
 
@@ -85,3 +86,4 @@ See [Core rule 2](../SKILL.md#core-rule-2-a-check-only-holds-for-what-it-looked-
 | Closing an old window by its name removes listeners its replacement just registered | The exact instance being closed, not the reused name | [Clean up only what you created](../../coding/SKILL.md#3-failure-first) |
 | A per-poll timing metric records one sample for a scheduler pass that polled several tasks | The event the metric names, counted each time it happens | [Test the promise where it is made](../../method/SKILL.md#2-verifying) |
 | A list of accepted names is read as one entry per value, but aliases add names | What the producer promised, not the list's length | [Do not invent a postcondition](../../coding/references/rust.md#types-and-invariants) |
+| A proof assumes an invariant that public callers can bypass by constructing invalid state directly | States built through validated constructors that enforce the invariant for every caller | [Make the decision provable](../../spec-test/references/rules-and-evidence.md#make-the-decision-provable) |
